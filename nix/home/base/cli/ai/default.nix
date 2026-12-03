@@ -18,6 +18,14 @@ in
     ./pi
     ./agents
     ./agent-skills-manager
+
+    (import ./skills [
+      ".pi/agent/skills"
+      ".claude/skills"
+      ".codex/skills"
+      ".copilot/skills"
+      ".gemini/skills"
+    ])
   ];
 
   agentSkillsManager.sources = [

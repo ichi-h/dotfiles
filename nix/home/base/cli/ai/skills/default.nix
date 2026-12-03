@@ -1,13 +1,18 @@
-targetDirectory:
+targetDirectories:
 let
   entries = builtins.readDir ./.;
-  skillNames = builtins.filter (name: entries.${name} == "directory") (builtins.attrNames entries);
+  isSkillDirectory =
+    name: entries.${name} == "directory" && builtins.pathExists (./. + "/${name}/SKILL.md");
+  skillNames = builtins.filter isSkillDirectory (builtins.attrNames entries);
 in
 {
   home.file = builtins.listToAttrs (
-    map (name: {
-      name = "${targetDirectory}/${name}";
-      value.source = ./. + "/${name}";
-    }) skillNames
+    builtins.concatMap (
+      targetDirectory:
+      map (name: {
+        name = "${targetDirectory}/${name}";
+        value.source = ./. + "/${name}";
+      }) skillNames
+    ) targetDirectories
   );
 }
