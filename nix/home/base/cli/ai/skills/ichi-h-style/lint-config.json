@@ -1,0 +1,482 @@
+{
+  "$comment": "style_lint.py が読む閾値設定。値は著者較正 split の記事レベル分布から算出する(普遍閾値は存在しない)。warn 帯 = 中央値±IQR、hard 帯 = 著者実記事の極値(小 n)または記事レベル α=0.01 の Bonferroni 分位点(大 n)。値はフル精度で保存し丸めない。算出方法・日時・対象コーパスハッシュ・解析器・特徴スキーマを calibration に記録。",
+  "author_id": "ichi-h",
+  "builder_status": "experimental",
+  "calibration": {
+    "analyzer": "sudachipy==0.7.0 / sudachidict_core==20261015",
+    "analyzer_meta": {
+      "dict": "sudachidict_core==20261015",
+      "mode": "sudachi",
+      "split_mode": "C",
+      "version": "0.7.0"
+    },
+    "channel_registry_version": "2",
+    "corpus_hash": "5556672f259cc912f5ab83d9342deafb747b8473f32847147c6be48c62d098cc",
+    "date": "2026-12-03T12:31:33+00:00",
+    "feature_schema": "2",
+    "method": "較正 split 3 記事の記事レベル分布(holdout は含めない)",
+    "policy": {
+      "article_alpha": 0.01,
+      "guarantee": "calibration observations failing per check <= floor(alpha_check*(n-1)); article-level <= article_alpha*(n-1)",
+      "large_n": "hard = outward order-statistic Bonferroni quantile q=1-article_alpha/m per check (two-sided: alpha/2 per tail); scalar ∪ Tukey fence; dist lower-bounded by warn(p90)",
+      "min_calibration_n": 10,
+      "n_fail_capable_checks": 29,
+      "note": "for n < 1/alpha_check (~2,900) the outward quantile equals the sample max; this is intended",
+      "per_check_alpha": 0.0003448275862068966,
+      "small_n": "hard = author extreme (min/max, unrounded); scalar ∪ Tukey fence",
+      "tukey_k": 1.5
+    },
+    "split": "train+dev",
+    "warnings": [
+      "G5_caricature: markers が空(G5 は skipped と報告され、pass ではない)",
+      "func_word_rate: hard_band_narrow",
+      "script_ratio.katakana: lower_bound_degenerate_zero(one_sided_upper)",
+      "script_ratio.latin: hard_band_narrow",
+      "script_ratio.latin: lower_bound_degenerate_zero(one_sided_upper)",
+      "sent_end_form.desu_masu: hard_band_narrow",
+      "sent_end_form.desu_masu: hard_band_zero_width",
+      "sent_end_form.desu_masu: lower_bound_degenerate_zero(one_sided_upper)",
+      "sent_end_form.jotai_adj: hard_band_narrow",
+      "sent_end_form.jotai_adj: lower_bound_degenerate_zero(one_sided_upper)"
+    ]
+  },
+  "gates": {
+    "G1_distribution": {
+      "$comment": "median_range = warn 帯、median_hard_range = 著者極値の hard 帯(外なら fail)。max_warn/max_hard = 最長文の p95 / 極値。n_sents < min_sents の入力は warn 止まり(degraded)",
+      "comma_per_sent": {
+        "median_hard_range": [
+          0.5,
+          2.5
+        ],
+        "median_range": [
+          1.0,
+          2.0
+        ]
+      },
+      "min_sents": 10,
+      "para_len_sents": {
+        "median_hard_range": [
+          1.75,
+          3.75
+        ],
+        "median_range": [
+          2.0,
+          4.0
+        ]
+      },
+      "sent_len_chars": {
+        "max_hard": 117.0,
+        "max_rule": "author_max(small_n)",
+        "max_warn": 116.3,
+        "median_hard_range": [
+          38.0,
+          56.0
+        ],
+        "median_range": [
+          40.0,
+          56.0
+        ]
+      }
+    },
+    "G2_sentence_end": {
+      "$comment": "form_distribution = warn 帯、form_hard_range = 著者極値。cap = 記事分布の p95(超過は warn)、hard cap = 著者極値ポリシー(超過で fail)。n_sents < min_sents は warn 止まり。解析器モードが較正と違えば degraded(analyzer_mode_mismatch)",
+      "form_distribution": {
+        "da_dearu": [
+          0.26,
+          0.42000000000000004
+        ],
+        "desu_masu": [
+          0.0,
+          0.08
+        ],
+        "jotai_adj": [
+          0.0,
+          0.08
+        ],
+        "jotai_verb": [
+          0.42,
+          0.58
+        ],
+        "question": [
+          0.0,
+          0.13555555555555554
+        ],
+        "taigen": [
+          0.020000000000000004,
+          0.18
+        ]
+      },
+      "form_hard_range": {
+        "da_dearu": [
+          0.17568181818181824,
+          0.4938636363636364
+        ],
+        "desu_masu": [
+          0.0,
+          0.0
+        ],
+        "jotai_adj": [
+          0.0,
+          0.01893939393939394
+        ],
+        "jotai_verb": [
+          0.4583333333333333,
+          0.5694444444444444
+        ],
+        "question": [
+          0.0017171717171717213,
+          0.0914141414141414
+        ],
+        "taigen": [
+          0.02159090909090909,
+          0.17815656565656568
+        ]
+      },
+      "max_consecutive_hard_cap": 10,
+      "max_consecutive_rule": "warn=p95(interpolated), hard=author_max(small_n)",
+      "max_consecutive_same_ending": 8,
+      "min_sents": 10
+    },
+    "G3_orthography": {
+      "$comment": "*_ratio = warn 帯、*_hard_range = 著者極値。n_chars < min_chars は warn 止まり",
+      "hiragana_hard_range": [
+        0.4877763616663532,
+        0.6194111867409707
+      ],
+      "hiragana_ratio": [
+        0.4656031382804838,
+        0.6256031382804838
+      ],
+      "kanji_hard_range": [
+        0.25864840810416273,
+        0.34013170496251394
+      ],
+      "kanji_ratio": [
+        0.2104066736183524,
+        0.37040667361835244
+      ],
+      "katakana_hard_range": [
+        0.0,
+        0.13309771719030972
+      ],
+      "katakana_ratio": [
+        0.0,
+        0.15664233576642336
+      ],
+      "latin_hard_range": [
+        0.0,
+        0.005572881744189098
+      ],
+      "latin_ratio": [
+        0.0,
+        0.0805213764337852
+      ],
+      "min_chars": 300,
+      "orthography_rules": []
+    },
+    "G4_vocabulary": {
+      "$comment": "_min = p05(未満は warn)、_hard_min = 著者極値ポリシー(未満で fail)。func_word_rate_range/_hard_range は機能語率の warn/hard 帯。POS 依存のため fallback では skipped。n_tokens < min_tokens は warn 止まり",
+      "distinct_2_hard_min": 0.7136803874092009,
+      "distinct_2_min": 0.7149685986682808,
+      "distinct_2_rule": "author_min(small_n)",
+      "func_word_rate_hard_range": [
+        0.4281090005601644,
+        0.4421216604689779
+      ],
+      "func_word_rate_range": [
+        0.38453237410071944,
+        0.4845323741007194
+      ],
+      "min_tokens": 100,
+      "ttr_window_hard_min": 0.5978125,
+      "ttr_window_min": 0.5987680921052632,
+      "ttr_window_rule": "author_min(small_n)"
+    },
+    "G5_caricature": {
+      "$comment": "特徴マーカーのローカルウィンドウ内出現上限。markers は人間承認の validator claim(metric=caricature_markers)からのみ。空なら G5 は skipped(pass ではない)。protected_spans は例外",
+      "configured": false,
+      "markers": [],
+      "markers_source": null,
+      "max_per_window": 2,
+      "protected_spans": [
+        "引用",
+        "専門用語",
+        "強調の意図的反復"
+      ],
+      "window_chars": 1000
+    },
+    "G6_copy": {
+      "$comment": "ハードゲート。スタイルスコアで補償不可。stoplist_patterns は偽陽性除外の正規表現(URL・固有名詞・API名・定型句を必要に応じて追加)",
+      "$comment_paragraph": "段落単位の局所重複: 正規化散文の段落 5-gram がソース記事に含まれる割合(containment)。0.8 は intake の近似重複判定と同じ工学的既定値で、コーパス較正値ではない",
+      "char_ngram_overlap_max": 0.35,
+      "embedding_similarity_max": null,
+      "exact_match_max_chars": 25,
+      "minhash_similarity_max": 0.7,
+      "paragraph_containment_max": 0.8,
+      "paragraph_min_chars": 30,
+      "stoplist_patterns": [
+        "https?://\\S+"
+      ]
+    },
+    "G7_morphology": {
+      "$comment": "形態素チャネル(validator 専用)。参照分布と LOAO 較正閾値は reference_file に置く。max_severity=warn のチャネルは hard fail しない。合成スコアは作らない",
+      "calibration": {
+        "analyzer_available": true,
+        "channel_registry_version": "2",
+        "n_articles": 3,
+        "rule": {
+          "dist": "warn=LOAO p90; fail=max(LOAO hard bound, p90); hard bound = LOAO max (n<large_n) or Bonferroni quantile (n>=large_n)",
+          "policy": {
+            "article_alpha": 0.01,
+            "guarantee": "calibration observations failing per check <= floor(alpha_check*(n-1)); article-level <= article_alpha*(n-1)",
+            "large_n": "hard = outward order-statistic Bonferroni quantile q=1-article_alpha/m per check (two-sided: alpha/2 per tail); scalar ∪ Tukey fence; dist lower-bounded by warn(p90)",
+            "min_calibration_n": 10,
+            "n_fail_capable_checks": 29,
+            "note": "for n < 1/alpha_check (~2,900) the outward quantile equals the sample max; this is intended",
+            "per_check_alpha": 0.0003448275862068966,
+            "small_n": "hard = author extreme (min/max, unrounded); scalar ∪ Tukey fence",
+            "tukey_k": 1.5
+          },
+          "scalar": "warn=two-sided p10/p90; fail=union(hard bound, Tukey fence); hard bound = min/max (n<large_n) or Bonferroni quantile per tail (n>=large_n)"
+        },
+        "split": "train+dev"
+      },
+      "channels": {
+        "aux_lemma": {
+          "kind": "dist",
+          "max_severity": "fail",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "comma_first_quarter_ratio": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "surface",
+          "status": "skipped"
+        },
+        "comma_rel_pos": {
+          "kind": "dist",
+          "max_severity": "warn",
+          "requires": "surface",
+          "status": "skipped"
+        },
+        "comma_rel_pos_median": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "surface",
+          "status": "skipped"
+        },
+        "conj_lemma": {
+          "kind": "dist",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "conj_rate": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "content_masked_lemma_bigram": {
+          "kind": "dist",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "demonstrative_rate": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "final_pos_cform": {
+          "kind": "dist",
+          "max_severity": "fail",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "final_suffix2": {
+          "kind": "dist",
+          "max_severity": "fail",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "final_suffix3": {
+          "kind": "dist",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "first_person_lemma": {
+          "kind": "dist",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "first_person_rate": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "first_person_top_share": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "formal_noun": {
+          "kind": "dist",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "formal_noun_rate": {
+          "kind": "scalar",
+          "max_severity": "fail",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "funcword_bigram": {
+          "kind": "dist",
+          "max_severity": "fail",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "hedge_class": {
+          "kind": "dist",
+          "max_severity": "warn",
+          "requires": "surface",
+          "status": "skipped"
+        },
+        "hedge_rate": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "surface",
+          "status": "skipped"
+        },
+        "max_consecutive_same_suffix2": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "modifier_density": {
+          "kind": "scalar",
+          "max_severity": "fail",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "negative_rate": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "para_initial_conj": {
+          "kind": "dist",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "para_initial_conj_rate": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "para_initial_pos": {
+          "kind": "dist",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "particle_bigram": {
+          "kind": "dist",
+          "max_severity": "fail",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "past_rate": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "pos_bigram": {
+          "kind": "dist",
+          "max_severity": "fail",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "pos_trigram": {
+          "kind": "dist",
+          "max_severity": "fail",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "pos_unigram": {
+          "kind": "dist",
+          "max_severity": "fail",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "pre_comma_lemma": {
+          "kind": "dist",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "pre_comma_pos": {
+          "kind": "dist",
+          "max_severity": "warn",
+          "requires": "sudachi",
+          "status": "skipped"
+        },
+        "quote_sentence_rate": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "surface",
+          "status": "skipped"
+        },
+        "speculative_rate": {
+          "kind": "scalar",
+          "max_severity": "warn",
+          "requires": "surface",
+          "status": "skipped"
+        },
+        "verb_noun_ratio": {
+          "kind": "scalar",
+          "max_severity": "fail",
+          "requires": "sudachi",
+          "status": "skipped"
+        }
+      },
+      "enabled": true,
+      "reference_file": "lint-morphology.json"
+    }
+  },
+  "length_strata": {
+    "long": [
+      3000,
+      null
+    ],
+    "medium": [
+      800,
+      3000
+    ],
+    "short": [
+      0,
+      800
+    ]
+  },
+  "migration": null,
+  "profile_class": "exploratory",
+  "profile_version": "0.0.0",
+  "reporting": {
+    "$comment": "ゲートは合成スコアにせず個別に pass/warn/fail を報告",
+    "composite_score": false,
+    "stratify_by_length": true
+  }
+}

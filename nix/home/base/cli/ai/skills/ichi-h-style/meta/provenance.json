@@ -1,0 +1,93 @@
+{
+  "$comment": "生成元の追跡情報。撤回時のカスケード削除・監査に使う。生コーパスは含めない。",
+  "author_id": "ichi-h",
+  "calibration_policy": {
+    "article_alpha": 0.01,
+    "guarantee": "calibration observations failing per check <= floor(alpha_check*(n-1)); article-level <= article_alpha*(n-1)",
+    "large_n": "hard = outward order-statistic Bonferroni quantile q=1-article_alpha/m per check (two-sided: alpha/2 per tail); scalar ∪ Tukey fence; dist lower-bounded by warn(p90)",
+    "min_calibration_n": 10,
+    "n_fail_capable_checks": 29,
+    "note": "for n < 1/alpha_check (~2,900) the outward quantile equals the sample max; this is intended",
+    "per_check_alpha": 0.0003448275862068966,
+    "small_n": "hard = author extreme (min/max, unrounded); scalar ∪ Tukey fence",
+    "tukey_k": 1.5
+  },
+  "consent_record": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+  "evaluation": {
+    "consumed_models_tested": [],
+    "holdout_opened_at": null,
+    "release_gates_passed": []
+  },
+  "generated_at": "2026-12-03T12:31:33+00:00",
+  "generator": {
+    "builder_status": "experimental",
+    "channel_registry_version": "2",
+    "feature_schema": "2",
+    "meta_skill": "author-style-builder",
+    "meta_skill_version": "0.4.0"
+  },
+  "lineage": {
+    "$comment": "改訂は候補として記録し、人間承認で昇格。本番を直接編集しない",
+    "approved_at": null,
+    "approved_by": null,
+    "parent_version": null
+  },
+  "maturity": {
+    "approval": {
+      "decided_at": "2026-12-03",
+      "decided_by": "human requester",
+      "decisions": [
+        "コーパス量ゲート(4記事・約19千字)未達のため exploratory として続行",
+        "core/status 昇格は不許可(local/ambiguous のみ採用)",
+        "談話系ラベルのうち「あり」系は evidence span 付きで checklist/example のみに写像",
+        "bonhoeffer A1_opening のコーダー不一致は「エピソード」を採用(定義と併記)"
+      ]
+    },
+    "limitations": {
+      "controls": "masking=not_run, cross_topic=not_run(未実装)。LOAO=pass。stability baseline=built_in_engineering_defaults",
+      "corpus_size": "4記事・約18.8千字(body ブロック、引用 quote 分離後)。strata はテーマ単位で1層のみ",
+      "notes": "20記事・5万字未満のため探索的プロファイル。外部一般性は主張しない"
+    },
+    "profile_class": "exploratory"
+  },
+  "migration": null,
+  "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+  "runner": {
+    "$comment": "同梱リンター。builder の scripts/ から compile 時にコピー(sha256)",
+    "builder_version": "0.4.0",
+    "entry": "scripts/lint.sh",
+    "files": {
+      "scripts/lib/__init__.py": "7a241a909317c39a084fad483e8373e8975dab5e173dbe107f70249265676854",
+      "scripts/lib/blocks.py": "9ebea528cf4e30a87e3f6256ecaf34eb5484962a7c582b575beffa3e1d778797",
+      "scripts/lib/calibration.py": "0dbe533c4e06bd05d4bf2ead3813465f10a2c1fdb39fec458c5a28be28de13fd",
+      "scripts/lib/features.py": "396266f4b5e089d8c4fe401f6fbbea56ca3dc2aa8650ec3b5f1691e7433d65ed",
+      "scripts/lib/morph.py": "7c56eb7867cb9cc57df62beda5d64f94e57ff0227ac1c60e59187db5d797f39d",
+      "scripts/lib/stats.py": "3ed9019e91041264ba264628af862ca8371233988a4c557e48c40369eb2a34b4",
+      "scripts/lib/tokenize.py": "842305061ff0113419041f3cf78fffd72527ee53403e4163d63e252b4c146cab",
+      "scripts/lint.sh": "d0ea8aba50784856ed89d927b4d0d73606e7941561e79b0248690b088ae54c37",
+      "scripts/overlap_check.py": "54e512a54c573ec55ecba205a4888b15f83d3209c8ddf664c3aaf9ab75d8dd3e",
+      "scripts/style_lint.py": "b9bc7ced8b375e8e2e8d1b761ce70fde3302322ad2687e28ffdafe6bf9c81a90"
+    }
+  },
+  "source": {
+    "analyzer": {
+      "dict": "sudachidict_core==20261015",
+      "mode": "sudachi",
+      "split_mode": "C",
+      "version": "0.7.0"
+    },
+    "article_count": 3,
+    "calibration_split": "train+dev",
+    "channel_registry_version": "2",
+    "corpus_manifest_hash": "5556672f259cc912f5ab83d9342deafb747b8473f32847147c6be48c62d098cc",
+    "feature_schema": "2",
+    "profile_class": "exploratory",
+    "profile_feature_schema": "2",
+    "profile_hash": "707760f1d3f8d6682785124f650a2d7387e9a0474074e369444797383f66607f",
+    "profile_version": "0.0.0",
+    "strata": [
+      "essay"
+    ],
+    "total_chars": 7382
+  }
+}

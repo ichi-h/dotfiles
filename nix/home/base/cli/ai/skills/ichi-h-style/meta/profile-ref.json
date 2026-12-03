@@ -1,0 +1,131 @@
+{
+  "$comment": "生成スキル内のルール・例・ゲート ↔ claim_id の対応表(監査用)。本文には claim_id を出さない。observed・非 quarantined の全 claim は mappings か excluded(理由つき)のどちらかに必ず載る。",
+  "author_id": "ichi-h",
+  "excluded": [],
+  "mappings": [
+    {
+      "claim_ids": [
+        "disc-a1-opening-disclaimer-001",
+        "disc-a1-opening-episode-001",
+        "disc-a1-opening-purpose-001",
+        "disc-a3-closing-lingering-001",
+        "disc-a3-closing-summary-001"
+      ],
+      "target": "SKILL.md#style_tendencies"
+    },
+    {
+      "claim_ids": [
+        "comma-per-sent-median-001"
+      ],
+      "target": "references/examples.md#example-1"
+    },
+    {
+      "claim_ids": [
+        "sent-len-max-001"
+      ],
+      "target": "references/examples.md#example-2"
+    },
+    {
+      "claim_ids": [
+        "sent-len-median-001"
+      ],
+      "target": "references/examples.md#example-3"
+    },
+    {
+      "claim_ids": [
+        "distinct-2-001"
+      ],
+      "target": "references/examples.md#example-4"
+    },
+    {
+      "claim_ids": [
+        "func-word-rate-001"
+      ],
+      "target": "references/examples.md#example-5"
+    },
+    {
+      "claim_ids": [
+        "ttr-window-001"
+      ],
+      "target": "references/examples.md#example-6"
+    },
+    {
+      "claim_ids": [
+        "script-ratio-digit-001"
+      ],
+      "target": "references/examples.md#example-7"
+    },
+    {
+      "claim_ids": [
+        "script-ratio-hiragana-001"
+      ],
+      "target": "references/examples.md#example-8"
+    },
+    {
+      "claim_ids": [
+        "script-ratio-kanji-001"
+      ],
+      "target": "references/examples.md#example-9"
+    },
+    {
+      "claim_ids": [
+        "script-ratio-katakana-001"
+      ],
+      "target": "references/examples.md#example-10"
+    },
+    {
+      "claim_ids": [
+        "script-ratio-latin-001"
+      ],
+      "target": "references/examples.md#example-11"
+    },
+    {
+      "claim_ids": [
+        "script-ratio-other-001"
+      ],
+      "target": "references/examples.md#example-12"
+    },
+    {
+      "claim_ids": [
+        "max-consecutive-same-ending-001"
+      ],
+      "target": "references/examples.md#example-13"
+    },
+    {
+      "claim_ids": [
+        "sent-end-form-da-dearu-001"
+      ],
+      "target": "references/examples.md#example-14"
+    },
+    {
+      "claim_ids": [
+        "sent-end-form-desu-masu-001"
+      ],
+      "target": "references/examples.md#example-15"
+    },
+    {
+      "claim_ids": [
+        "sent-end-form-other-001"
+      ],
+      "target": "references/examples.md#example-16"
+    },
+    {
+      "claim_ids": [
+        "sent-end-form-question-001"
+      ],
+      "target": "references/examples.md#example-17"
+    },
+    {
+      "claim_ids": [
+        "disc-b3-transition-question-001",
+        "disc-b4-reader-address-001",
+        "disc-b6-meta-comment-001",
+        "disc-c1-hedge-001",
+        "disc-c2-assertion-001",
+        "disc-c3-rhetorical-q-001"
+      ],
+      "target": "references/checklist.md#ambiguous"
+    }
+  ],
+  "profile_version": "0.0.0"
+}
