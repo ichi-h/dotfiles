@@ -1,4 +1,4 @@
-{ pkgs, task-management, ... }:
+{ pkgs, ... }:
 let
   allAgents = [
     "antigravity-cli"
@@ -30,16 +30,6 @@ in
 
   agentSkillsManager.sources = [
     {
-      repository = "ichi-h/task-management";
-      skills = [
-        "task-management"
-        "commit-per-task"
-        "review-to-ticket"
-        "file-ticket"
-      ];
-      agents = allAgents;
-    }
-    {
       repository = "mattpocock/skills";
       skills = [ "grilling" ];
       agents = allAgents;
@@ -57,7 +47,4 @@ in
       agents = allAgents;
     }
   ];
-
-  nixpkgs.overlays = [ task-management.overlays.default ];
-  home.packages = [ pkgs.task-management-viewer ];
 }
