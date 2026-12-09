@@ -19,9 +19,9 @@ in
   home.file = {
     ".pi/agent/settings.json".text = builtins.toJSON {
       lastChangelogVersion = piDefault.version;
-      defaultProvider = "openrouter";
-      defaultModel = "z-ai/glm-5.3-flash";
-      defaultThinkingLevel = "low";
+      defaultProvider = "openai";
+      defaultModel = "gpt-6.2-sol";
+      defaultThinkingLevel = "medium";
       packages = [
         "npm:billion-context"
         "npm:pi-web-access"

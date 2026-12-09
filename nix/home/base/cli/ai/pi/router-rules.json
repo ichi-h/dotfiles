@@ -1,5 +1,5 @@
 {
-	"default": "z-ai/glm-5.3-flash",
+	"default": "gpt-6.2-sol",
 	"classifier": {
 		"model": "~typesafe/jev-latest"
 	},
