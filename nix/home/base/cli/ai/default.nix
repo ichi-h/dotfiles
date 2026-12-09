@@ -14,7 +14,7 @@ in
     ./claude-code
     ./codex
     ./copilot-cli
-    ./mcp
+    # ./mcp
     ./pi
     ./agents
     ./agent-skills-manager
