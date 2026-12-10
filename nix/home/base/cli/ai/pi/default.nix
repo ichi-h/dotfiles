@@ -25,10 +25,16 @@ in
       packages = [
         "npm:billion-context"
         "npm:pi-web-access"
-        # "npm:pi-subagents"
+        "npm:pi-sleep-agent"
+        "npm:context-mode"
+        "npm:cc-safety-net"
+        "npm:pi-context-view"
+        "npm:pi-btw"
+        "npm:pi-goal-x"
+        "pi-rewind"
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:@juicesharp/rpiv-todo"
-        "npm:cc-safety-net"
+        "npm:@ichi-h/pi-auto-router"
       ];
       autoRouter = {
         thinkingAuto = true;

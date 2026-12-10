@@ -39,12 +39,12 @@ in
       skills = [ "herdr" ];
       agents = allAgents;
     }
-    {
-      repository = "jomatsu/doc-style-skill";
-      skills = [
-        "author-style-builder"
-      ];
-      agents = allAgents;
-    }
+    # {
+    #   repository = "jomatsu/doc-style-skill";
+    #   skills = [
+    #     "author-style-builder"
+    #   ];
+    #   agents = allAgents;
+    # }
   ];
 }
