@@ -1,24 +1,19 @@
-{
-  pkgs,
-  pi,
-  impurelibs,
-  ...
-}:
+{ pkgs, ... }:
 let
-  piDefault = pi.packages.${pkgs.system}.default;
+  pi = pkgs.pi-coding-agent;
 in
 {
   imports = [
     (import ./extensions ".pi/agent/extensions")
   ];
 
-  home.packages = [
-    piDefault
+  home.packages = with pkgs; [
+    pi
   ];
 
   home.file = {
     ".pi/agent/settings.json".text = builtins.toJSON {
-      lastChangelogVersion = piDefault.version;
+      lastChangelogVersion = pi.version;
       defaultProvider = "router";
       defaultModel = "auto";
       defaultThinkingLevel = "medium";

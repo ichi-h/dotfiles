@@ -14,8 +14,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    pi.url = "github:earendil-works/pi/stable";
-
     herdr.url = "github:herdrdev/herdr";
     # xremap.url = "github:xremap/nix-flake";
   };
@@ -26,7 +24,6 @@
       nixpkgs,
       nix-darwin,
       home-manager,
-      pi,
       herdr,
       # xremap,
       ...
@@ -82,7 +79,6 @@
             inherit
               inputs
               outputs
-              pi
               herdr
               ;
             vars = import ./vars;
@@ -96,7 +92,6 @@
             inherit
               inputs
               outputs
-              pi
               herdr
               ;
             vars = import ./vars;
@@ -110,7 +105,6 @@
             inherit
               inputs
               outputs
-              pi
               herdr
               ;
             vars = import ./vars;
@@ -124,7 +118,6 @@
             inherit
               inputs
               outputs
-              pi
               herdr
               ;
             vars = import ./vars;
