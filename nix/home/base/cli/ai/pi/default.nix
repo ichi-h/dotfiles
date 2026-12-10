@@ -32,6 +32,8 @@ in
       ];
       autoRouter = {
         thinkingAuto = true;
+        modelAutoMode = "always";
+        thinkingAutoMode = "always";
         classifier = {
           provider = "openrouter";
           model = "perplexity/pplx-decider-v1.3:free";
