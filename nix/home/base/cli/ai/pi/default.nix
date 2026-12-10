@@ -31,6 +31,7 @@ in
         "npm:cc-safety-net"
       ];
       autoRouter = {
+        thinkingAuto = true;
         classifier = {
           provider = "openrouter";
           model = "perplexity/pplx-decider-v1.3:free";
