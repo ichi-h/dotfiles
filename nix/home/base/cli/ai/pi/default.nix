@@ -27,6 +27,7 @@ in
         "npm:pi-btw"
         "npm:pi-goal-x"
         "npm:pi-rewind"
+        "npm:pi-lens"
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:@juicesharp/rpiv-todo"
         "npm:@ichi-h/pi-auto-router"
