@@ -26,7 +26,7 @@ in
         "npm:pi-context-view"
         "npm:pi-btw"
         "npm:pi-goal-x"
-        "pi-rewind"
+        "npm:pi-rewind"
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:@juicesharp/rpiv-todo"
         "npm:@ichi-h/pi-auto-router"
