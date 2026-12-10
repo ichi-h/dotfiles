@@ -30,6 +30,29 @@ in
         "npm:@juicesharp/rpiv-todo"
         "npm:cc-safety-net"
       ];
+      autoRouter = {
+        classifier = {
+          provider = "openrouter";
+          model = "perplexity/pplx-decider-v1.3:free";
+        };
+        default = {
+          provider = "openai";
+          model = "gpt-6.2-sol";
+          thinkingEffort = "medium";
+        };
+        models = [
+          {
+            provider = "openai";
+            model = "gpt-6.2-astra";
+            rule = "Use for tasks requiring exceptional reasoning, advanced problem-solving, nuanced judgment, or high-quality outputs. Avoid using it for routine tasks or straightforward execution that does not require advanced capabilities.";
+          }
+          {
+            provider = "openai";
+            model = "gpt-6-luna";
+            rule = "Use for well-defined, narrowly scoped tasks with clear instructions and predictable outcomes. Avoid using it for ambiguous, open-ended, or complex tasks requiring deep reasoning, nuanced judgment, or broad contextual understanding.";
+          }
+        ];
+      };
     };
 
     ".pi/agent/mcp.json".text = ''
