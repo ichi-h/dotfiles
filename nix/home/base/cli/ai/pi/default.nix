@@ -49,7 +49,7 @@ in
           {
             provider = "openai";
             model = "gpt-6-luna";
-            rule = "Use for well-defined, narrowly scoped tasks with clear instructions and predictable outcomes. Avoid using it for ambiguous, open-ended, or complex tasks requiring deep reasoning, nuanced judgment, or broad contextual understanding.";
+            rule = "Use only for well-defined, narrowly scoped, low-complexity tasks with predictable execution and outcomes. Do not use for coding tasks or tasks requiring investigation, contextual understanding, design decisions, or complex reasoning, even when instructions are clear.";
           }
         ];
       };
