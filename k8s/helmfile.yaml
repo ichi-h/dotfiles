@@ -18,13 +18,23 @@ environments:
   prod: {}
 
 helmfiles:
-  - ./releases/ceph/cluster/helmfile.yaml
-  - ./releases/ceph/operator/helmfile.yaml
-  - ./releases/grafana/helmfile.yaml
-  - ./releases/loki/helmfile.yaml
-  - ./releases/nextcloud/helmfile.yaml
-  - ./releases/prometheus/helmfile.yaml
-  - ./releases/traefik/helmfile.yaml
-  - ./releases/vaultwarden/helmfile.yaml
-  - ./releases/vector/helmfile.yaml
-  - ./releases/velero/helmfile.yaml
+  - path: ./releases/ceph/cluster/helmfile.yaml
+    inherits: [repositories]
+  - path: ./releases/ceph/operator/helmfile.yaml
+    inherits: [repositories]
+  - path: ./releases/grafana/helmfile.yaml
+    inherits: [repositories]
+  - path: ./releases/loki/helmfile.yaml
+    inherits: [repositories]
+  - path: ./releases/nextcloud/helmfile.yaml
+    inherits: [repositories]
+  - path: ./releases/prometheus/helmfile.yaml
+    inherits: [repositories]
+  - path: ./releases/traefik/helmfile.yaml
+    inherits: [repositories]
+  - path: ./releases/vaultwarden/helmfile.yaml
+    inherits: [repositories]
+  - path: ./releases/vector/helmfile.yaml
+    inherits: [repositories]
+  - path: ./releases/velero/helmfile.yaml
+    inherits: [repositories]
