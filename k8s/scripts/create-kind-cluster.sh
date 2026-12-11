@@ -1,3 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
 mkdir -p volumes/loki
 
 mkdir -p volumes/prometheus/server

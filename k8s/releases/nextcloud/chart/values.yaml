@@ -1,3 +1,9 @@
+# Nextcloud 35.0.4
+image:
+  repository: docker.io/library/nextcloud
+  sha256: 5431512180199cf20f008e51f364399d277f532ccbf1c61dec6ea4f98959d378
+autoUpgrade: false
+
 ingress:
   annotations: {}
   host: localhost
