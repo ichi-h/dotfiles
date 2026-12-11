@@ -22,7 +22,7 @@ in
         # "npm:pi-web-access"
         "npm:pi-subagents"
         "npm:pi-sleep-agent"
-        "npm:context-mode"
+        # "npm:context-mode"
         "npm:cc-safety-net"
         "npm:pi-context-view"
         "npm:pi-goal-x"
