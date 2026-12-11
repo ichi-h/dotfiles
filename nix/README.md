@@ -22,6 +22,50 @@ sudo direnv exec . nixos-rebuild switch --flake .#(environment) --impure
 sudo direnv exec . nix run nix-darwin/master#darwin-rebuild -- switch --flake .#(environment) --impure
 ```
 
+## Power control over SSH (NixOS)
+
+`yomogi`, `tokiwa`, and `hanaakari` have a dedicated `powerctl` account that accepts only `poweroff`, `suspend`, and `reboot` over SSH, without a sudo password. The account has no interactive shell or SSH forwarding.
+
+The existing Ed25519 public key is already registered as `publicKey` in [`modules/base/power-control.nix`](modules/base/power-control.nix). No new key or `.envrc` entry is needed for `powerctl`. Apply the NixOS configuration on each host using the rebuild command above.
+
+On the client, add these aliases to `~/.ssh/config`. Replace `~/.ssh/powerctl` with the path to the existing **private key** that matches the registered public key. Keep the private key on the client.
+
+```sshconfig
+Host yomogi-power
+    HostName 100.x.y.z
+    User powerctl
+    Port 48195
+    IdentityFile ~/.ssh/powerctl
+    IdentitiesOnly yes
+    RequestTTY no
+
+Host tokiwa-power
+    HostName 100.x.y.z
+    User powerctl
+    Port 48195
+    IdentityFile ~/.ssh/powerctl
+    IdentitiesOnly yes
+    RequestTTY no
+
+Host hanaakari-power
+    HostName 100.x.y.z
+    User powerctl
+    Port 48195
+    IdentityFile ~/.ssh/powerctl
+    IdentitiesOnly yes
+    RequestTTY no
+```
+
+Then pass the desired action as the SSH command. These commands perform the action immediately; suspend requires host support.
+
+```sh
+ssh yomogi-power poweroff
+ssh tokiwa-power suspend
+ssh hanaakari-power reboot
+```
+
+To check access without changing host power state, send `status` instead: SSH should authenticate, then the command should be rejected with `Allowed commands: poweroff, suspend, reboot`. Avoid setting `RemoteCommand` to a power action: SSH would perform it just by connecting.
+
 ## Why not use sops-nix, agenix and so on?
 
 This project tolerates being **impure** and manages secret information using `.envrc`.  
