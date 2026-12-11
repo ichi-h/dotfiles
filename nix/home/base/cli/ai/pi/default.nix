@@ -18,16 +18,19 @@ in
       defaultModel = "auto";
       defaultThinkingLevel = "medium";
       packages = [
-        "npm:billion-context"
-        "npm:pi-web-access"
+        # "npm:billion-context"
+        # "npm:pi-web-access"
+        "npm:pi-subagents"
         "npm:pi-sleep-agent"
         "npm:context-mode"
         "npm:cc-safety-net"
         "npm:pi-context-view"
-        "npm:pi-btw"
         "npm:pi-goal-x"
         "npm:pi-rewind"
         "npm:pi-lens"
+        "npm:@howaboua/pi-codex-conversion"
+        "npm:@howaboua/pi-codex-provider"
+        "npm:@howaboua/pi-codex-web-run"
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:@juicesharp/rpiv-todo"
         "npm:@ichi-h/pi-auto-router"
