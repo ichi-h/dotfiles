@@ -6,11 +6,17 @@ metadata:
     role: {{ .Values.metadata.labels.role }}
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       role: {{ .Values.metadata.labels.role }}
   template:
     metadata:
+      {{- if .Values.autoUpgrade }}
+      annotations:
+        checksum/upgrade-hook: {{ .Files.Get "files/upgrade.sh" | sha256sum }}
+      {{- end }}
       labels:
         role: {{ .Values.metadata.labels.role }}
         app: nextcloud
@@ -23,16 +29,25 @@ spec:
         fsGroup: 33
       containers:
         - name: nextcloud
-          image: nextcloud:apache
+          image: "{{ .Values.image.repository }}@sha256:{{ .Values.image.sha256 }}"
           imagePullPolicy: Always
           ports:
             - containerPort: 80
+          readinessProbe:
+            tcpSocket:
+              port: 80
           env:
             - name: NEXTCLOUD_TRUSTED_DOMAINS
               value: {{ .Values.ingress.host }}
             - name: OVERWRITEPROTOCOL
               value: https
           volumeMounts:
+            {{- if .Values.autoUpgrade }}
+            - name: upgrade-hook
+              mountPath: /docker-entrypoint-hooks.d/before-starting/upgrade.sh
+              subPath: upgrade.sh
+              readOnly: true
+            {{- end }}
             - name: nc-data
               mountPath: /var/www/html/data
             - name: nc-config
@@ -49,6 +64,12 @@ spec:
               cpu: "500m"
               memory: "512Mi"
       volumes:
+        {{- if .Values.autoUpgrade }}
+        - name: upgrade-hook
+          configMap:
+            name: {{ include "nextcloud.fullname" . }}-upgrade
+            defaultMode: 0555
+        {{- end }}
         - name: nc-data
           persistentVolumeClaim:
             claimName: nextcloud-data-pvc

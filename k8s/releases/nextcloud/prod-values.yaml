@@ -1,3 +1,5 @@
+autoUpgrade: true
+
 ingress:
   annotations:
     traefik.ingress.kubernetes.io/router.tls: "true"
