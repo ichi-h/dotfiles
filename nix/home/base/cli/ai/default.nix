@@ -1,4 +1,4 @@
-{ pkgs, task-management, ... }:
+{ pkgs, ... }:
 let
   allAgents = [
     "antigravity-cli"
@@ -14,23 +14,21 @@ in
     ./claude-code
     ./codex
     ./copilot-cli
-    ./mcp
+    # ./mcp
     ./pi
     ./agents
     ./agent-skills-manager
+
+    (import ./skills [
+      ".pi/agent/skills"
+      ".claude/skills"
+      ".codex/skills"
+      ".copilot/skills"
+      ".gemini/skills"
+    ])
   ];
 
   agentSkillsManager.sources = [
-    {
-      repository = "ichi-h/task-management";
-      skills = [
-        "task-management"
-        "commit-per-task"
-        "review-to-ticket"
-        "file-ticket"
-      ];
-      agents = allAgents;
-    }
     {
       repository = "mattpocock/skills";
       skills = [ "grilling" ];
@@ -41,8 +39,12 @@ in
       skills = [ "herdr" ];
       agents = allAgents;
     }
+    # {
+    #   repository = "jomatsu/doc-style-skill";
+    #   skills = [
+    #     "author-style-builder"
+    #   ];
+    #   agents = allAgents;
+    # }
   ];
-
-  nixpkgs.overlays = [ task-management.overlays.default ];
-  home.packages = [ pkgs.task-management-viewer ];
 }

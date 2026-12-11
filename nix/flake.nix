@@ -14,19 +14,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    mcp-servers-nix = {
-      url = "github:natsukium/mcp-servers-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    pi.url = "github:earendil-works/pi/stable";
-
     herdr.url = "github:herdrdev/herdr";
-
-    task-management = {
-      url = "github:ichi-h/task-management";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # xremap.url = "github:xremap/nix-flake";
   };
 
@@ -36,10 +24,7 @@
       nixpkgs,
       nix-darwin,
       home-manager,
-      mcp-servers-nix,
-      pi,
       herdr,
-      task-management,
       # xremap,
       ...
     }@inputs:
@@ -94,10 +79,7 @@
             inherit
               inputs
               outputs
-              mcp-servers-nix
-              pi
               herdr
-              task-management
               ;
             vars = import ./vars;
             impurelibs = import ./impurelibs;
@@ -110,10 +92,7 @@
             inherit
               inputs
               outputs
-              mcp-servers-nix
-              pi
               herdr
-              task-management
               ;
             vars = import ./vars;
             impurelibs = import ./impurelibs;
@@ -126,10 +105,7 @@
             inherit
               inputs
               outputs
-              mcp-servers-nix
-              pi
               herdr
-              task-management
               ;
             vars = import ./vars;
             impurelibs = import ./impurelibs;
@@ -142,10 +118,7 @@
             inherit
               inputs
               outputs
-              mcp-servers-nix
-              pi
               herdr
-              task-management
               ;
             vars = import ./vars;
             impurelibs = import ./impurelibs;

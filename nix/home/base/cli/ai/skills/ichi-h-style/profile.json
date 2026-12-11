@@ -1,0 +1,1821 @@
+{
+ "author_id": "ichi-h",
+ "profile_class": "exploratory",
+ "created_at": "2026-12-03T12:24:00+00:00",
+ "source_split": "train+dev",
+ "feature_schema": "2",
+ "channel_registry_version": "2",
+ "consent": {
+  "evidence_level": "self_attested",
+  "verification_status": "verified",
+  "record": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+  "scope": "ichi-h.com/works の4記事本文(引用は統計から除外)"
+ },
+ "approval": {
+  "decided_by": "human requester",
+  "decided_at": "2026-12-03",
+  "decisions": [
+   "コーパス量ゲート(4記事・約19千字)未達のため exploratory として続行",
+   "core/status 昇格は不許可(local/ambiguous のみ採用)",
+   "談話系ラベルのうち「あり」系は evidence span 付きで checklist/example のみに写像",
+   "bonhoeffer A1_opening のコーダー不一致は「エピソード」を採用(定義と併記)"
+  ]
+ },
+ "policy": {
+  "core_allowed": false,
+  "mode_specific_allowed": false,
+  "max_confidence": "medium"
+ },
+ "limitations": {
+  "corpus_size": "4記事・約18.8千字(body ブロック、引用 quote 分離後)。strata はテーマ単位で1層のみ",
+  "controls": "masking=not_run, cross_topic=not_run(未実装)。LOAO=pass。stability baseline=built_in_engineering_defaults",
+  "notes": "20記事・5万字未満のため探索的プロファイル。外部一般性は主張しない"
+ },
+ "claims": [
+  {
+   "baseline": 1.2,
+   "category": "文",
+   "claim_id": "comma-per-sent-median-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "comma_per_sent_median",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "comma_per_sent_median が基準値 1.2 より高い(中央値 1.5)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 2,
+    "bootstrap_agreement": 0.721,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     1.0,
+     2.0
+    ],
+    "effect_size": 0.3333333333333333,
+    "median": 1.5,
+    "range": [
+     1.25,
+     1.75
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.85,
+   "category": "語彙",
+   "claim_id": "distinct-2-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "distinct_2",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "distinct_2 が基準値 0.85 より低い(中央値 0.7266)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.7136803874092009,
+     0.7357811375089993
+    ],
+    "effect_size": -1.0,
+    "median": 0.7265625,
+    "range": [
+     0.7201214437046004,
+     0.7311718187544997
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.5,
+   "category": "語彙",
+   "claim_id": "func-word-rate-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "func_word_rate",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "func_word_rate が基準値 0.5 より低い(中央値 0.4345)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.4321951219512195,
+     0.43920145190562615
+    ],
+    "effect_size": -1.0,
+    "median": 0.43453237410071943,
+    "range": [
+     0.43336374802596944,
+     0.4368669130031728
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 3.0,
+   "category": "文末",
+   "claim_id": "max-consecutive-same-ending-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "max_consecutive_same_ending",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "max_consecutive_same_ending が基準値 3.0 より高い(中央値 5.0)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     4.0,
+     8.0
+    ],
+    "effect_size": 1.0,
+    "median": 5.0,
+    "range": [
+     4.5,
+     6.5
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.02,
+   "category": "表記",
+   "claim_id": "script-ratio-digit-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "script_ratio.digit",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "script_ratio.digit が基準値 0.02 より低い(中央値 0.005)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.003922850604772802,
+     0.008342022940563087
+    ],
+    "effect_size": -1.0,
+    "median": 0.0050062578222778474,
+    "range": [
+     0.004464554213525325,
+     0.006674140381420467
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.48,
+   "category": "表記",
+   "claim_id": "script-ratio-hiragana-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "script_ratio.hiragana",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "script_ratio.hiragana が基準値 0.48 より高い(中央値 0.5456)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.5286757038581856,
+     0.5944931163954944
+    ],
+    "effect_size": 1.0,
+    "median": 0.5456031382804838,
+    "range": [
+     0.5371394210693348,
+     0.5700481273379892
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.32,
+   "category": "表記",
+   "claim_id": "script-ratio-kanji-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "script_ratio.kanji",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "script_ratio.kanji が基準値 0.32 より低い(中央値 0.2904)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 2,
+    "bootstrap_agreement": 0.753,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.2880026152337365,
+     0.328744263662912
+    ],
+    "effect_size": -0.3333333333333333,
+    "median": 0.29040667361835243,
+    "range": [
+     0.28920464442604443,
+     0.30957546864063223
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.08,
+   "category": "表記",
+   "claim_id": "script-ratio-katakana-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "script_ratio.katakana",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "script_ratio.katakana が基準値 0.08 より低い(中央値 0.0766)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.0016687526074259493,
+     0.07682249101013403
+    ],
+    "effect_size": -1.0,
+    "median": 0.07664233576642336,
+    "range": [
+     0.03915554418692466,
+     0.07673241338827869
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.04,
+   "category": "表記",
+   "claim_id": "script-ratio-latin-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "script_ratio.latin",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "script_ratio.latin が基準値 0.04 より低い(中央値 0.0005)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.0,
+     0.004249754821837201
+    ],
+    "effect_size": -1.0,
+    "median": 0.0005213764337851929,
+    "range": [
+     0.00026068821689259646,
+     0.002385565627811197
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.06,
+   "category": "表記",
+   "claim_id": "script-ratio-other-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "script_ratio.other",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "script_ratio.other が基準値 0.06 より高い(中央値 0.0814)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.07008760951188986,
+     0.0954118873826903
+    ],
+    "effect_size": 1.0,
+    "median": 0.08139915004903563,
+    "range": [
+     0.07574337978046275,
+     0.08840551871586297
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.3,
+   "category": "文末",
+   "claim_id": "sent-end-form-da-dearu-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "fail",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "sent_end_form.da_dearu",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": false,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "sent_end_form.da_dearu が基準値 0.3 より高い(中央値 0.34)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 2,
+    "bootstrap_agreement": 0.745,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.25,
+     0.4090909090909091
+    ],
+    "effect_size": 0.3333333333333333,
+    "median": 0.34,
+    "range": [
+     0.29500000000000004,
+     0.37454545454545457
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.4,
+   "category": "文末",
+   "claim_id": "sent-end-form-desu-masu-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "sent_end_form.desu_masu",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "sent_end_form.desu_masu が基準値 0.4 より低い(中央値 0.0)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "effect_size": -1.0,
+    "median": 0.0,
+    "range": [
+     0.0,
+     0.0
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.15,
+   "category": "文末",
+   "claim_id": "sent-end-form-other-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "sent_end_form.other",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "sent_end_form.other が基準値 0.15 より低い(中央値 0.0)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "effect_size": -1.0,
+    "median": 0.0,
+    "range": [
+     0.0,
+     0.0
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.05,
+   "category": "文末",
+   "claim_id": "sent-end-form-question-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "fail",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "sent_end_form.question",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": false,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "sent_end_form.question が基準値 0.05 より高い(中央値 0.0556)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 2,
+    "bootstrap_agreement": 0.721,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.015151515151515152,
+     0.06
+    ],
+    "effect_size": 0.3333333333333333,
+    "median": 0.05555555555555555,
+    "range": [
+     0.03535353535353535,
+     0.057777777777777775
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 120.0,
+   "category": "文",
+   "claim_id": "sent-len-max-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "sent_len_max",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "sent_len_max が基準値 120.0 より低い(中央値 110.0)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     107.0,
+     117.0
+    ],
+    "effect_size": -1.0,
+    "median": 110.0,
+    "range": [
+     108.5,
+     113.5
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 45.0,
+   "category": "文",
+   "claim_id": "sent-len-median-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "fail",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "sent_len_median",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": false,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "sent_len_median が基準値 45.0 より高い(中央値 48.0)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 2,
+    "bootstrap_agreement": 0.721,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     41.5,
+     50.5
+    ],
+    "effect_size": 0.3333333333333333,
+    "median": 48.0,
+    "range": [
+     44.75,
+     49.25
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "baseline": 0.7,
+   "category": "語彙",
+   "claim_id": "ttr-window-001",
+   "compilation_target": "example",
+   "condition": null,
+   "confidence": "medium",
+   "control_result": {
+    "cross_topic": "not_run",
+    "loao": "pass",
+    "masking": "not_run"
+   },
+   "evidence": [
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_end": 239,
+     "char_start": 41
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_end": 603,
+     "char_start": 538
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_end": 301,
+     "char_start": 37
+    }
+   ],
+   "feature": {
+    "analyzer": "sudachipy==0.7.0",
+    "channel_registry_version": "2",
+    "denominator": "記事単位スカラー(feature-catalog.md 参照)",
+    "dictionary": "sudachidict_core==20261015",
+    "metric": "ttr_window",
+    "schema": "2",
+    "split_mode": "C"
+   },
+   "gates": {
+    "bootstrap": true,
+    "loao": true,
+    "support": false
+   },
+   "history": [],
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "rule_text": "ttr_window が基準値 0.7 より低い(中央値 0.6074)",
+   "scope_mode": "core",
+   "state": "observed",
+   "status": "local",
+   "support": {
+    "articles": 3,
+    "bootstrap_agreement": 1.0,
+    "strata": 1
+   },
+   "value": {
+    "ci95": [
+     0.5978125,
+     0.6192307692307693
+    ],
+    "effect_size": -1.0,
+    "median": 0.6073684210526317,
+    "range": [
+     0.6025904605263158,
+     0.6132995951417004
+    ]
+   },
+   "version": "1.0.0"
+  },
+  {
+   "claim_id": "disc-a1-opening-purpose-001",
+   "category": "談話",
+   "scope_mode": "core",
+   "condition": null,
+   "rule_text": "冒頭で当該記事の目的・立場を宣言することが多い",
+   "feature": {
+    "schema": "2",
+    "analyzer": "human/llm-coding",
+    "dictionary": null,
+    "split_mode": "C",
+    "metric": "discourse.A1_opening",
+    "denominator": "記事単位(コードブック 1.1)"
+   },
+   "value": {
+    "median": null,
+    "range": null,
+    "effect_size": null,
+    "ci95": null
+   },
+   "evidence": [
+    {
+     "article_id": "ombre-de-l-amour-propre",
+     "char_start": 48,
+     "char_end": 108
+    }
+   ],
+   "support": {
+    "articles": 2,
+    "strata": 1,
+    "bootstrap_agreement": null
+   },
+   "control_result": {
+    "masking": "not_run",
+    "cross_topic": "not_run",
+    "loao": "pass"
+   },
+   "agreement": {
+    "agreement_ref": "eval/discourse-agreement.json#A1_opening",
+    "kalpha": 0.696,
+    "percent_agreement": 0.75,
+    "disagreement_records": [
+     {
+      "item_id": "bonhoeffer-adulthood:A1_opening:article",
+      "primary": "エピソード",
+      "secondary": "定義",
+      "resolution": "人間確認の上 bonhoeffer 冒頭は実例提示から始まるため「エピソード」を採用(定義と併記)"
+     }
+    ]
+   },
+   "state": "observed",
+   "status": "ambiguous",
+   "compilation_target": "conditional_rule",
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "confidence": "low",
+   "version": "1.0.0",
+   "history": []
+  },
+  {
+   "claim_id": "disc-a1-opening-episode-001",
+   "category": "談話",
+   "scope_mode": "core",
+   "condition": null,
+   "rule_text": "冒頭を実例・エピソードから始めることがある",
+   "feature": {
+    "schema": "2",
+    "analyzer": "human/llm-coding",
+    "dictionary": null,
+    "split_mode": "C",
+    "metric": "discourse.A1_opening",
+    "denominator": "記事単位(コードブック 1.1)"
+   },
+   "value": {
+    "median": null,
+    "range": null,
+    "effect_size": null,
+    "ci95": null
+   },
+   "evidence": [
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_start": 538,
+     "char_end": 598
+    }
+   ],
+   "support": {
+    "articles": 1,
+    "strata": 1,
+    "bootstrap_agreement": null
+   },
+   "control_result": {
+    "masking": "not_run",
+    "cross_topic": "not_run",
+    "loao": "pass"
+   },
+   "agreement": {
+    "agreement_ref": "eval/discourse-agreement.json#A1_opening",
+    "kalpha": 0.696,
+    "percent_agreement": 0.75,
+    "disagreement_records": [
+     {
+      "item_id": "bonhoeffer-adulthood:A1_opening:article",
+      "primary": "エピソード",
+      "secondary": "定義",
+      "resolution": "人間確認の上 bonhoeffer 冒頭は実例提示から始まるため「エピソード」を採用(定義と併記)"
+     }
+    ]
+   },
+   "state": "observed",
+   "status": "ambiguous",
+   "compilation_target": "conditional_rule",
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "confidence": "low",
+   "version": "1.0.0",
+   "history": []
+  },
+  {
+   "claim_id": "disc-a1-opening-disclaimer-001",
+   "category": "談話",
+   "scope_mode": "core",
+   "condition": null,
+   "rule_text": "冒頭で前提や立場を先に明かすことがある",
+   "feature": {
+    "schema": "2",
+    "analyzer": "human/llm-coding",
+    "dictionary": null,
+    "split_mode": "C",
+    "metric": "discourse.A1_opening",
+    "denominator": "記事単位(コードブック 1.1)"
+   },
+   "value": {
+    "median": null,
+    "range": null,
+    "effect_size": null,
+    "ci95": null
+   },
+   "evidence": [
+    {
+     "article_id": "hojoki-suspension",
+     "char_start": 37,
+     "char_end": 97
+    }
+   ],
+   "support": {
+    "articles": 1,
+    "strata": 1,
+    "bootstrap_agreement": null
+   },
+   "control_result": {
+    "masking": "not_run",
+    "cross_topic": "not_run",
+    "loao": "pass"
+   },
+   "agreement": {
+    "agreement_ref": "eval/discourse-agreement.json#A1_opening",
+    "kalpha": 0.696,
+    "percent_agreement": 0.75,
+    "disagreement_records": [
+     {
+      "item_id": "bonhoeffer-adulthood:A1_opening:article",
+      "primary": "エピソード",
+      "secondary": "定義",
+      "resolution": "人間確認の上 bonhoeffer 冒頭は実例提示から始まるため「エピソード」を採用(定義と併記)"
+     }
+    ]
+   },
+   "state": "observed",
+   "status": "ambiguous",
+   "compilation_target": "conditional_rule",
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "confidence": "low",
+   "version": "1.0.0",
+   "history": []
+  },
+  {
+   "claim_id": "disc-a3-closing-lingering-001",
+   "category": "談話",
+   "scope_mode": "core",
+   "condition": null,
+   "rule_text": "結びは体言止めや問いかけで余韻を残すことが多い",
+   "feature": {
+    "schema": "2",
+    "analyzer": "human/llm-coding",
+    "dictionary": null,
+    "split_mode": "C",
+    "metric": "discourse.A3_closing",
+    "denominator": "記事単位(コードブック 1.1)"
+   },
+   "value": {
+    "median": null,
+    "range": null,
+    "effect_size": null,
+    "ci95": null
+   },
+   "evidence": [
+    {
+     "article_id": "ombre-de-l-amour-propre",
+     "char_start": 16151,
+     "char_end": 16172
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_start": 4603,
+     "char_end": 4628
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_start": 2710,
+     "char_end": 2742
+    }
+   ],
+   "support": {
+    "articles": 3,
+    "strata": 1,
+    "bootstrap_agreement": null
+   },
+   "control_result": {
+    "masking": "not_run",
+    "cross_topic": "not_run",
+    "loao": "pass"
+   },
+   "agreement": {
+    "agreement_ref": "eval/discourse-agreement.json#A3_closing",
+    "kalpha": 1.0,
+    "percent_agreement": 1.0,
+    "disagreement_records": []
+   },
+   "state": "observed",
+   "status": "ambiguous",
+   "compilation_target": "conditional_rule",
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "confidence": "low",
+   "version": "1.0.0",
+   "history": []
+  },
+  {
+   "claim_id": "disc-a3-closing-summary-001",
+   "category": "談話",
+   "scope_mode": "core",
+   "condition": null,
+   "rule_text": "結びを要約に置くことがある",
+   "feature": {
+    "schema": "2",
+    "analyzer": "human/llm-coding",
+    "dictionary": null,
+    "split_mode": "C",
+    "metric": "discourse.A3_closing",
+    "denominator": "記事単位(コードブック 1.1)"
+   },
+   "value": {
+    "median": null,
+    "range": null,
+    "effect_size": null,
+    "ci95": null
+   },
+   "evidence": [
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_start": 2694,
+     "char_end": 2709
+    }
+   ],
+   "support": {
+    "articles": 1,
+    "strata": 1,
+    "bootstrap_agreement": null
+   },
+   "control_result": {
+    "masking": "not_run",
+    "cross_topic": "not_run",
+    "loao": "pass"
+   },
+   "agreement": {
+    "agreement_ref": "eval/discourse-agreement.json#A3_closing",
+    "kalpha": 1.0,
+    "percent_agreement": 1.0,
+    "disagreement_records": []
+   },
+   "state": "observed",
+   "status": "ambiguous",
+   "compilation_target": "conditional_rule",
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "confidence": "low",
+   "version": "1.0.0",
+   "history": []
+  },
+  {
+   "claim_id": "disc-b3-transition-question-001",
+   "category": "談話",
+   "scope_mode": "core",
+   "condition": null,
+   "rule_text": "段落間を問いかけで繋ぐことがある",
+   "feature": {
+    "schema": "2",
+    "analyzer": "human/llm-coding",
+    "dictionary": null,
+    "split_mode": "C",
+    "metric": "discourse.B3_transition",
+    "denominator": "記事単位(コードブック 1.1)"
+   },
+   "value": {
+    "median": null,
+    "range": null,
+    "effect_size": null,
+    "ci95": null
+   },
+   "evidence": [
+    {
+     "article_id": "ombre-de-l-amour-propre",
+     "char_start": 7854,
+     "char_end": 7859
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_start": 1397,
+     "char_end": 1402
+    }
+   ],
+   "support": {
+    "articles": 2,
+    "strata": 1,
+    "bootstrap_agreement": null
+   },
+   "control_result": {
+    "masking": "not_run",
+    "cross_topic": "not_run",
+    "loao": "pass"
+   },
+   "agreement": {
+    "agreement_ref": "eval/discourse-agreement.json#B3_transition",
+    "kalpha": null,
+    "percent_agreement": 1.0,
+    "disagreement_records": []
+   },
+   "state": "observed",
+   "status": "ambiguous",
+   "compilation_target": "checklist",
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "confidence": "low",
+   "version": "1.0.0",
+   "history": []
+  },
+  {
+   "claim_id": "disc-b4-reader-address-001",
+   "category": "談話",
+   "scope_mode": "core",
+   "condition": null,
+   "rule_text": "一人称で読者を観察に誘う(「〜てみると」等)",
+   "feature": {
+    "schema": "2",
+    "analyzer": "human/llm-coding",
+    "dictionary": null,
+    "split_mode": "C",
+    "metric": "discourse.B4_reader_address",
+    "denominator": "記事単位(コードブック 1.1)"
+   },
+   "value": {
+    "median": null,
+    "range": null,
+    "effect_size": null,
+    "ci95": null
+   },
+   "evidence": [
+    {
+     "article_id": "ombre-de-l-amour-propre",
+     "char_start": 12957,
+     "char_end": 12959
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_start": 3777,
+     "char_end": 3779
+    }
+   ],
+   "support": {
+    "articles": 2,
+    "strata": 1,
+    "bootstrap_agreement": null
+   },
+   "control_result": {
+    "masking": "not_run",
+    "cross_topic": "not_run",
+    "loao": "pass"
+   },
+   "agreement": {
+    "agreement_ref": "eval/discourse-agreement.json#B4_reader_address",
+    "kalpha": null,
+    "percent_agreement": 1.0,
+    "disagreement_records": []
+   },
+   "state": "observed",
+   "status": "ambiguous",
+   "compilation_target": "checklist",
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "confidence": "low",
+   "version": "1.0.0",
+   "history": []
+  },
+  {
+   "claim_id": "disc-b6-meta-comment-001",
+   "category": "談話",
+   "scope_mode": "core",
+   "condition": null,
+   "rule_text": "自己言及・括弧内ツッコミを入れることがある",
+   "feature": {
+    "schema": "2",
+    "analyzer": "human/llm-coding",
+    "dictionary": null,
+    "split_mode": "C",
+    "metric": "discourse.B6_meta_comment",
+    "denominator": "記事単位(コードブック 1.1)"
+   },
+   "value": {
+    "median": null,
+    "range": null,
+    "effect_size": null,
+    "ci95": null
+   },
+   "evidence": [
+    {
+     "article_id": "ombre-de-l-amour-propre",
+     "char_start": 4090,
+     "char_end": 4102
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_start": 798,
+     "char_end": 810
+    }
+   ],
+   "support": {
+    "articles": 2,
+    "strata": 1,
+    "bootstrap_agreement": null
+   },
+   "control_result": {
+    "masking": "not_run",
+    "cross_topic": "not_run",
+    "loao": "pass"
+   },
+   "agreement": {
+    "agreement_ref": "eval/discourse-agreement.json#B6_meta_comment",
+    "kalpha": null,
+    "percent_agreement": 1.0,
+    "disagreement_records": []
+   },
+   "state": "observed",
+   "status": "ambiguous",
+   "compilation_target": "checklist",
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "confidence": "low",
+   "version": "1.0.0",
+   "history": []
+  },
+  {
+   "claim_id": "disc-c1-hedge-001",
+   "category": "談話",
+   "scope_mode": "core",
+   "condition": null,
+   "rule_text": "ヘッジ表現を使うことがある",
+   "feature": {
+    "schema": "2",
+    "analyzer": "human/llm-coding",
+    "dictionary": null,
+    "split_mode": "C",
+    "metric": "discourse.C1_hedge",
+    "denominator": "記事単位(コードブック 1.1)"
+   },
+   "value": {
+    "median": null,
+    "range": null,
+    "effect_size": null,
+    "ci95": null
+   },
+   "evidence": [
+    {
+     "article_id": "ombre-de-l-amour-propre",
+     "char_start": 206,
+     "char_end": 212
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_start": 2163,
+     "char_end": 2166
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_start": 2069,
+     "char_end": 2075
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_start": 779,
+     "char_end": 782
+    }
+   ],
+   "support": {
+    "articles": 4,
+    "strata": 1,
+    "bootstrap_agreement": null
+   },
+   "control_result": {
+    "masking": "not_run",
+    "cross_topic": "not_run",
+    "loao": "pass"
+   },
+   "agreement": {
+    "agreement_ref": "eval/discourse-agreement.json#C1_hedge",
+    "kalpha": null,
+    "percent_agreement": 1.0,
+    "disagreement_records": []
+   },
+   "state": "observed",
+   "status": "ambiguous",
+   "compilation_target": "checklist",
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "confidence": "low",
+   "version": "1.0.0",
+   "history": []
+  },
+  {
+   "claim_id": "disc-c2-assertion-001",
+   "category": "談話",
+   "scope_mode": "core",
+   "condition": null,
+   "rule_text": "断定調(「〜である」)を保持する",
+   "feature": {
+    "schema": "2",
+    "analyzer": "human/llm-coding",
+    "dictionary": null,
+    "split_mode": "C",
+    "metric": "discourse.C2_assertion",
+    "denominator": "記事単位(コードブック 1.1)"
+   },
+   "value": {
+    "median": null,
+    "range": null,
+    "effect_size": null,
+    "ci95": null
+   },
+   "evidence": [
+    {
+     "article_id": "ombre-de-l-amour-propre",
+     "char_start": 232,
+     "char_end": 236
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_start": 127,
+     "char_end": 131
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_start": 200,
+     "char_end": 204
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_start": 1140,
+     "char_end": 1144
+    }
+   ],
+   "support": {
+    "articles": 4,
+    "strata": 1,
+    "bootstrap_agreement": null
+   },
+   "control_result": {
+    "masking": "not_run",
+    "cross_topic": "not_run",
+    "loao": "pass"
+   },
+   "agreement": {
+    "agreement_ref": "eval/discourse-agreement.json#C2_assertion",
+    "kalpha": null,
+    "percent_agreement": 1.0,
+    "disagreement_records": []
+   },
+   "state": "observed",
+   "status": "ambiguous",
+   "compilation_target": "checklist",
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "confidence": "low",
+   "version": "1.0.0",
+   "history": [
+    "validator に実ゲートなし → checklist へ降格(compile-rules: 名目的写像禁止)"
+   ]
+  },
+  {
+   "claim_id": "disc-c3-rhetorical-q-001",
+   "category": "談話",
+   "scope_mode": "core",
+   "condition": null,
+   "rule_text": "修辞疑問(「〜であろうか」)を用いることがある",
+   "feature": {
+    "schema": "2",
+    "analyzer": "human/llm-coding",
+    "dictionary": null,
+    "split_mode": "C",
+    "metric": "discourse.C3_rhetorical_q",
+    "denominator": "記事単位(コードブック 1.1)"
+   },
+   "value": {
+    "median": null,
+    "range": null,
+    "effect_size": null,
+    "ci95": null
+   },
+   "evidence": [
+    {
+     "article_id": "ombre-de-l-amour-propre",
+     "char_start": 7854,
+     "char_end": 7859
+    },
+    {
+     "article_id": "loving-ethics-eroticism",
+     "char_start": 2163,
+     "char_end": 2167
+    },
+    {
+     "article_id": "hojoki-suspension",
+     "char_start": 1397,
+     "char_end": 1402
+    },
+    {
+     "article_id": "bonhoeffer-adulthood",
+     "char_start": 779,
+     "char_end": 783
+    }
+   ],
+   "support": {
+    "articles": 2,
+    "strata": 1,
+    "bootstrap_agreement": null
+   },
+   "control_result": {
+    "masking": "not_run",
+    "cross_topic": "not_run",
+    "loao": "pass"
+   },
+   "agreement": {
+    "agreement_ref": "eval/discourse-agreement.json#C3_rhetorical_q",
+    "kalpha": null,
+    "percent_agreement": 1.0,
+    "disagreement_records": []
+   },
+   "state": "observed",
+   "status": "ambiguous",
+   "compilation_target": "checklist",
+   "rights_scope": "workspaces/ichi-h/STATE.md#phase-0(ユーザー本人申告・ask_user_question で確認済み)",
+   "confidence": "low",
+   "version": "1.0.0",
+   "history": []
+  }
+ ]
+}

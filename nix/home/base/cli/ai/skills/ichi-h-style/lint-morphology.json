@@ -1,0 +1,238 @@
+{
+  "$comment": "G7 形態素チャネルの参照(validator 専用)。centroid は上位 K + OTHER に有界化した記事等重み平均、thresholds は著者内 LOAO 距離分布から較正(フル精度)。conditional は register / era / length 別の参照(十分な N のみ built)",
+  "analyzer": {
+    "dict": "sudachidict_core==20261015",
+    "mode": "sudachi",
+    "split_mode": "C",
+    "version": "0.7.0"
+  },
+  "available": true,
+  "calibration_rule": {
+    "dist": "warn=LOAO p90; fail=max(LOAO hard bound, p90); hard bound = LOAO max (n<large_n) or Bonferroni quantile (n>=large_n)",
+    "policy": {
+      "article_alpha": 0.01,
+      "guarantee": "calibration observations failing per check <= floor(alpha_check*(n-1)); article-level <= article_alpha*(n-1)",
+      "large_n": "hard = outward order-statistic Bonferroni quantile q=1-article_alpha/m per check (two-sided: alpha/2 per tail); scalar ∪ Tukey fence; dist lower-bounded by warn(p90)",
+      "min_calibration_n": 10,
+      "n_fail_capable_checks": 29,
+      "note": "for n < 1/alpha_check (~2,900) the outward quantile equals the sample max; this is intended",
+      "per_check_alpha": 0.0003448275862068966,
+      "small_n": "hard = author extreme (min/max, unrounded); scalar ∪ Tukey fence",
+      "tukey_k": 1.5
+    },
+    "scalar": "warn=two-sided p10/p90; fail=union(hard bound, Tukey fence); hard bound = min/max (n<large_n) or Bonferroni quantile per tail (n>=large_n)"
+  },
+  "calibration_split": "train+dev",
+  "channel_registry_version": "2",
+  "channels": {
+    "aux_lemma": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "comma_first_quarter_ratio": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "comma_rel_pos": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "comma_rel_pos_median": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "conj_lemma": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "conj_rate": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "content_masked_lemma_bigram": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "demonstrative_rate": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "final_pos_cform": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "final_suffix2": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "final_suffix3": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "first_person_lemma": {
+      "n_articles": 2,
+      "reason": "insufficient_n(2<10)",
+      "status": "skipped"
+    },
+    "first_person_rate": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "first_person_top_share": {
+      "n_articles": 2,
+      "reason": "insufficient_n(2<10)",
+      "status": "skipped"
+    },
+    "formal_noun": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "formal_noun_rate": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "funcword_bigram": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "hedge_class": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "hedge_rate": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "max_consecutive_same_suffix2": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "modifier_density": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "negative_rate": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "para_initial_conj": {
+      "n_articles": 1,
+      "reason": "insufficient_n(1<10)",
+      "status": "skipped"
+    },
+    "para_initial_conj_rate": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "para_initial_pos": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "particle_bigram": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "past_rate": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "pos_bigram": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "pos_trigram": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "pos_unigram": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "pre_comma_lemma": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "pre_comma_pos": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "quote_sentence_rate": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "speculative_rate": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    },
+    "verb_noun_ratio": {
+      "n_articles": 3,
+      "reason": "insufficient_n(3<10)",
+      "status": "skipped"
+    }
+  },
+  "conditional": {
+    "length:long": {
+      "n": 1,
+      "reason": "insufficient_n(1<5)",
+      "status": "skipped"
+    },
+    "length:medium": {
+      "n": 2,
+      "reason": "insufficient_n(2<5)",
+      "status": "skipped"
+    },
+    "register:jotai": {
+      "n": 3,
+      "reason": "insufficient_n(3<5)",
+      "status": "skipped"
+    }
+  },
+  "distance": "jensen_shannon_distance(sqrt(JSD), log2)",
+  "feature_schema": "2",
+  "length_strata": {
+    "long": [
+      3000,
+      null
+    ],
+    "medium": [
+      800,
+      3000
+    ],
+    "short": [
+      0,
+      800
+    ]
+  },
+  "n_articles": 3
+}

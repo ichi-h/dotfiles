@@ -1,6 +1,3 @@
-{ pkgs, mcp-servers-nix, ... }:
+{ pkgs, ... }:
 {
-  home.packages = [
-    mcp-servers-nix.packages.${pkgs.system}.serena
-  ];
 }

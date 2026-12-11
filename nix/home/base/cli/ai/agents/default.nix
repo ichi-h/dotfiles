@@ -1,7 +1,6 @@
 { lib, pkgs, ... }:
 let
   tomlFormat = pkgs.formats.toml { };
-  serena = (builtins.fromJSON (builtins.readFile ../mcp/mcp-config.json)).serena;
 
   agents = [
     (import ./orchestrator)
@@ -91,15 +90,7 @@ let
   codexAgentFiles = map (agent: {
     name = "${agent.name}.toml";
     source = tomlFormat.generate "${agent.name}.toml" (
-      lib.recursiveUpdate {
-        inherit (agent) name description;
-        mcp_servers.serena = {
-          inherit (serena) command args;
-          enabled_tools = map (lib.removePrefix "mcp__serena__") (
-            builtins.filter (lib.hasPrefix "mcp__serena__") agent.claude.tools
-          );
-        };
-      } agent.codex
+      lib.recursiveUpdate { inherit (agent) name description; } agent.codex
       // {
         developer_instructions = builtins.readFile (./. + "/${agent.name}/content.md");
       }
