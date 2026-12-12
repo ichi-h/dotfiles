@@ -33,6 +33,8 @@
       "**/.serena/language_servers/"
       "**/.serena/serena_config.yml"
       "**/.serena/logs"
+      ".pi/goals/"
+      ".pi/.goals-pool-snapshot.json"
     ];
   };
 }
