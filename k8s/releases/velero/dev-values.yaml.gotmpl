@@ -7,17 +7,29 @@ configuration:
       bucket: {{ .Values.s3.bucket }}
       config:
         region: {{ .Values.s3.region }}
-        s3ForcePathStyle: true
-        s3Url: http://minio.velero.svc.cluster.local:9000
-        publicUrl: http://localhost:9000
 
-# schedules:
-#   app-backup:
-#     disabled: false
-#     schedule: "*/10 * * * *" # run every 10 minutes
-#     useOwnerReferencesInBackup: false
-#     template:
-#       ttl: 10m
-#       includedNamespaces:
-#         - default
-#       storageLocation: default
+dnsPolicy: "None"
+dnsConfig:
+  nameservers:
+    - 8.8.8.8
+    - 8.8.4.4
+  searches:
+    - velero.svc.cluster.local
+    - svc.cluster.local
+    - cluster.local
+  options:
+    - name: ndots
+      value: "5"
+nodeAgent:
+  dnsPolicy: "None"
+  dnsConfig:
+    nameservers:
+      - 8.8.8.8
+      - 8.8.4.4
+    searches:
+      - velero.svc.cluster.local
+      - svc.cluster.local
+      - cluster.local
+    options:
+      - name: ndots
+        value: "5"

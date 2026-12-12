@@ -2,16 +2,12 @@ environments:
   dev:
     secrets:
       - ../../secrets/dev-secrets.yaml
-  stg:
-    secrets:
-      - ../../secrets/stg-secrets.yaml
   prod:
     secrets:
       - ../../secrets/prod-secrets.yaml
 ---
 helmfiles:
   - path: ./velero-mics/helmfile.yaml
-  - path: ./minio/helmfile.yaml
 ---
 releases:
   - name: velero
