@@ -32,7 +32,7 @@ touch key.txt # edit secret key
 ./deploy-prod.sh
 
 # Create backup.
-velero backup create app-backup --include-namespaces default
+velero backup create app-backup --include-namespaces default,traefik
 
 # Get backup list.
 velero backup get
