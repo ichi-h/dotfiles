@@ -23,7 +23,7 @@ spec:
           emptyDir: {}
       containers:
         - name: minio
-          image: minio/minio:latest
+          image: pgsty/minio:latest
           imagePullPolicy: IfNotPresent
           args:
             - server
@@ -83,7 +83,7 @@ spec:
           emptyDir: {}
       containers:
         - name: mc
-          image: minio/mc:latest
+          image: pgsty/mc:latest
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
