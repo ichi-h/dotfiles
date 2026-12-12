@@ -18,7 +18,7 @@ releases:
     namespace: velero
     createNamespace: true
     chart: vmware-tanzu/velero
-    version: 11.0.0
+    version: 12.2.5
     values:
       - ./base-values.yaml.gotmpl
       - ./{{ .Environment.Name }}-values.yaml.gotmpl
