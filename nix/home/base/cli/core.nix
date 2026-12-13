@@ -11,6 +11,5 @@
     mermaid-cli
     jq
     sqlite
-    sandbox-runtime
   ];
 }

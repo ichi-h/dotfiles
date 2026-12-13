@@ -1,0 +1,25 @@
+{
+  "filesystem": {
+    "denyRead": [],
+    "allowWrite": [
+      "/tmp",
+      ".",
+      "~/.pi/agent",
+      "~/.pi-lens",
+      "~/.cache/pi"
+    ],
+    "denyWrite": []
+  },
+  "network": {
+    "allowedDomains": [
+      "npmjs.org",
+      "*.npmjs.org",
+      "github.com",
+      "*.github.com",
+      "pi.dev",
+      "chatgpt.com",
+      "openrouter.ai"
+    ],
+    "deniedDomains": []
+  }
+}
