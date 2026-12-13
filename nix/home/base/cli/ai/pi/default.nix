@@ -64,6 +64,38 @@ in
       ];
     };
 
+    ".pi/agent/pi-codex-conversion.json".text = builtins.toJSON {
+      executionMode = "ts";
+      prompt = {
+        currentTimeReminderMinutes = 0;
+        heavySystemPromptOverwrite = true;
+      };
+      notebook = {
+        maxHeapMiB = 4096;
+        plainCommandOutput = true;
+      };
+      tools = {
+        autoReasoning = false;
+        customRustBinariesDir = "";
+        viewImageFallback = false;
+      };
+      toolkitScope = {
+        mode = "all";
+        modelOverrides = { };
+      };
+      ui = {
+        toolRenaming = true;
+        toolDetails = "compact";
+        backgroundShellWidget = true;
+        backgroundShellToggleShortcut = "alt+w";
+        backgroundShellPrevShortcut = "alt+q";
+        backgroundShellNextShortcut = "alt+e";
+        backgroundShellCloseShortcut = "alt+r";
+        toolkitStatusLine = true;
+      };
+      settingsVersion = 1;
+    };
+
     ".pi/agent/mcp.json".text = ''
       {
         "mcpServers" : ${builtins.readFile ../mcp/mcp-config.json}
