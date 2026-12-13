@@ -12,5 +12,9 @@
     zsh = {
       enable = true;
     };
+    # Run unpatched dynamic binaries on NixOS.
+    nix-ld = {
+      enable = true;
+    };
   };
 }
