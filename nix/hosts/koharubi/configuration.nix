@@ -16,6 +16,11 @@
   # $ darwin-rebuild changelog
   system.stateVersion = 6;
 
+  networking = {
+    hostName = "koharubi"; # Define your hostname.
+    computerName = "koharubi";
+  };
+
   # The platform the configuration will be used on.
   nixpkgs.hostPlatform = "aarch64-darwin";
 }
