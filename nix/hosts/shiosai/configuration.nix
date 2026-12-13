@@ -16,6 +16,7 @@ in
 {
   imports = [
     ./hardware-configuration.nix
+    ./hermes.nix
     ../../modules/base
     ../../modules/k8s/node.nix
     wolModule
