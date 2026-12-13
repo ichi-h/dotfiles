@@ -16,20 +16,36 @@ function merge(base, local) {
 }
 
 function main(args) {
-  const usage = 'Usage: node srt-settings.cjs [--print]';
-  if (args.length === 1 && args[0] === '--help') return console.log(usage);
-  const print = args.length === 1 && args[0] === '--print';
-  if (args.length && !print) throw new Error(usage);
+  const usage = 'Usage: srt-settings [--print] [--trust-project-settings]';
+  if (args.length === 1 && args[0] === '--help') {
+    return process.stdout.write([
+      usage,
+      '',
+      'By default, reads only ~/.srt-settings.json and prints the path to a temporary SRT settings file.',
+      '',
+      '  --print                   Print the merged settings as JSON without creating a file.',
+      '  --trust-project-settings  Merge .srt-settings.json from the current directory.',
+      '                            Project settings can expand permissions; use only after reviewing them.',
+      '                            Pass this as the first argument to srt-pi as well.',
+      '',
+    ].join('\n'));
+  }
+  const options = new Set(args);
+  if (options.size !== args.length || args.some(arg => arg !== '--print' && arg !== '--trust-project-settings')) {
+    throw new Error(usage);
+  }
 
   const name = '.srt-settings.json';
-  const files = new Set([path.join(os.homedir(), name), path.resolve(name)]);
+  const globalFile = path.join(os.homedir(), name);
+  const files = new Set([globalFile]);
+  if (options.has('--trust-project-settings')) files.add(path.resolve(name));
   let config;
   for (const file of files) {
     let text;
     try {
       text = fs.readFileSync(file, 'utf8');
     } catch (error) {
-      if (error.code === 'ENOENT') continue;
+      if (error.code === 'ENOENT' && file !== globalFile) continue;
       throw error;
     }
     try {
@@ -40,9 +56,8 @@ function main(args) {
       throw new Error(`${file}: ${error.message}`);
     }
   }
-  if (!config) throw new Error(`No settings file found: ${[...files].join(', ')}`);
   const json = JSON.stringify(config, null, 2) + '\n';
-  if (print) return process.stdout.write(json);
+  if (options.has('--print')) return process.stdout.write(json);
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'srt-settings-'));
   const file = path.join(dir, name);
@@ -52,7 +67,7 @@ function main(args) {
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch { }
     throw error;
   }
-  console.log(file);
+  process.stdout.write(file + '\n');
 }
 
 try {

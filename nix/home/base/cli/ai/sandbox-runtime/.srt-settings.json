@@ -1,10 +1,32 @@
 {
   "filesystem": {
-    "denyRead": [],
+    "denyRead": [
+      "~/.ssh",
+      "~/.gnupg",
+      "~/.kube",
+      "~/.aws",
+      "~/.azure",
+      "~/.config/gcloud",
+      "~/.config/sops/age",
+      "~/.local/share/keyrings",
+      "~/.git-credentials",
+      "~/.config/git/credentials",
+      "~/.config/gh/hosts.yml",
+      "~/.docker/config.json",
+      "~/.netrc",
+      "~/.npmrc",
+      "~/.bash_history",
+      "~/.zsh_history",
+      "~/.codex/auth.json",
+      "~/.pi/agent/auth.json"
+    ],
     "allowWrite": [
       "/tmp",
-      ".",
-      "~/.pi/agent",
+      "~/.pi/agent/cache",
+      "~/.pi/agent/pi-subagents",
+      "~/.pi/agent/sessions",
+      "~/.pi/agent/ts-state",
+      "~/.pi/agent/codex-usage.json",
       "~/.pi-lens",
       "~/.cache/pi"
     ],
@@ -12,14 +34,20 @@
   },
   "network": {
     "allowedDomains": [
-      "npmjs.org",
-      "*.npmjs.org",
-      "github.com",
-      "*.github.com",
-      "pi.dev",
-      "chatgpt.com",
-      "openrouter.ai"
+      "registry.npmjs.org:443",
+      "github.com:443",
+      "pi.dev:443",
+      "chatgpt.com:443",
+      "auth.openai.com:443",
+      "openrouter.ai:443"
     ],
-    "deniedDomains": []
+    "deniedDomains": [],
+    "deniedResolvedAddresses": [
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16",
+      "100.64.0.0/10",
+      "fc00::/7"
+    ]
   }
 }
