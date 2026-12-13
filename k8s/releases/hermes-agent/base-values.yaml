@@ -1,0 +1,43 @@
+fullnameOverride: hermes-agent
+
+config:
+  policy: seed
+
+dashboard:
+  enabled: true
+  existingSecret: hermes-agent-dashboard
+  ingressFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: traefik
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: traefik
+
+auth:
+  existingSecret: hermes-agent-api
+
+credentials:
+  existingSecret: hermes-agent-provider
+
+agent:
+  toolsets:
+    - memory
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: false
+
+networkPolicy:
+  enabled: true
+  ingressFrom: []
+
+persistence:
+  enabled: true
+  storageClass: hermes-agent
+  retain: true
+
+nodeSelector:
+  role: application

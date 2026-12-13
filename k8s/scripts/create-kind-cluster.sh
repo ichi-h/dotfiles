@@ -17,6 +17,7 @@ mkdir -p volumes/shared/themes
 mkdir -p volumes/traefik
 
 mkdir -p volumes/grafana
+mkdir -p volumes/hermes-agent
 
 if ! kind get clusters | grep -q '^kind$'; then
   echo "Creating kind cluster..."

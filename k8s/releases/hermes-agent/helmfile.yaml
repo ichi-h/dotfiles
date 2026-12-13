@@ -1,0 +1,28 @@
+environments:
+  dev:
+    values:
+      - ./dev-values.yaml
+    secrets:
+      - ../../secrets/dev-secrets.yaml
+  prod:
+    values:
+      - ./prod-values.yaml
+    secrets:
+      - ../../secrets/prod-secrets.yaml
+---
+releases:
+  - name: hermes-agent-resources
+    namespace: default
+    chart: ./resources
+    values:
+      - ./{{ .Environment.Name }}-values.yaml
+      - ./resources-values.yaml.gotmpl
+  - name: hermes-agent
+    namespace: default
+    chart: helmforge/hermes-agent
+    version: 1.0.3
+    needs:
+      - default/hermes-agent-resources
+    values:
+      - ./base-values.yaml
+      - ./runtime-values.yaml.gotmpl

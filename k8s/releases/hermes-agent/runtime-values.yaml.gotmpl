@@ -1,0 +1,6 @@
+dashboard:
+  publicUrl: https://{{ .Values.ingress.host }}
+persistence:
+  size: {{ .Values.persistence.size }}
+podAnnotations:
+  checksum/hermes-secrets: {{ .Values.hermesAgent | toJson | sha256sum | quote }}

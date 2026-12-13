@@ -1,0 +1,4 @@
+apiVersion: v2
+name: hermes-agent-resources
+version: 0.1.0
+description: Storage, ingress and credentials for Hermes Agent
