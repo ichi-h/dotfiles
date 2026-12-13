@@ -1,0 +1,7 @@
+ingress:
+  host: hermes-agent.home.ichi-h.com
+  certResolver: cloudflare-resolver
+
+storageType: ceph
+persistence:
+  size: 10Gi

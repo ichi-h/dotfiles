@@ -19,6 +19,9 @@ helm inspect values {helm_chart} > {file_name}.yaml
 # Encrypt and edit secrets.
 helm secrets encrypt -i secrets/{environment}-secrets.yaml
 helm secrets edit secrets/{environment}-secrets.yaml
+
+# Port Forwarding
+kubectl --context kind-kind -n traefik port-forward --address 127.0.0.1 svc/traefik 8443:443 8080:80
 ```
 
 ## Prod usage

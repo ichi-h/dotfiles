@@ -70,6 +70,18 @@
             ./hosts/yomogi/configuration.nix
           ];
         };
+
+        shiosai = inputs.nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = {
+            inherit inputs outputs;
+            vars = import ./vars;
+            impurelibs = import ./impurelibs;
+          };
+          modules = [
+            ./hosts/shiosai/configuration.nix
+          ];
+        };
       };
 
       homeConfigurations = {

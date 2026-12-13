@@ -1,0 +1,6 @@
+ingress:
+  host: hermes-agent.localhost
+
+storageType: local
+persistence:
+  size: 2Gi

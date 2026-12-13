@@ -11,10 +11,11 @@ repositories:
     url: https://traefik.github.io/charts
   - name: rook-release
     url: https://charts.rook.io/release
+  - name: helmforge
+    url: https://repo.helmforge.dev
 
 environments:
   dev: {}
-  stg: {}
   prod: {}
 
 helmfiles:
@@ -23,6 +24,8 @@ helmfiles:
   - path: ./releases/ceph/operator/helmfile.yaml
     inherits: [repositories]
   - path: ./releases/grafana/helmfile.yaml
+    inherits: [repositories]
+  - path: ./releases/hermes-agent/helmfile.yaml
     inherits: [repositories]
   - path: ./releases/loki/helmfile.yaml
     inherits: [repositories]
