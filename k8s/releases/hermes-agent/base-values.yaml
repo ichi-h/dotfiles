@@ -3,6 +3,24 @@ fullnameOverride: hermes-agent
 image:
   tag: v1.0.3@sha256:a573bcc2879965f535d2f4be4dae7165df041f162872afde5ad5d87064682761
 
+# The gateway also enforces dashboard authentication when publicUrl is set.
+extraEnv:
+  - name: HERMES_DASHBOARD_BASIC_AUTH_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: hermes-agent-dashboard
+        key: HERMES_DASHBOARD_BASIC_AUTH_USERNAME
+  - name: HERMES_DASHBOARD_BASIC_AUTH_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: hermes-agent-dashboard
+        key: HERMES_DASHBOARD_BASIC_AUTH_PASSWORD
+  - name: HERMES_DASHBOARD_BASIC_AUTH_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: hermes-agent-dashboard
+        key: HERMES_DASHBOARD_BASIC_AUTH_SECRET
+
 config:
   policy: seed
 
