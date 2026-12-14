@@ -1,5 +1,8 @@
 fullnameOverride: hermes-agent
 
+image:
+  tag: v1.0.3@sha256:a573bcc2879965f535d2f4be4dae7165df041f162872afde5ad5d87064682761
+
 config:
   policy: seed
 

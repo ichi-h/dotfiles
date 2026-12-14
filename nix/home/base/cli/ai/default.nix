@@ -10,14 +10,15 @@ let
 in
 {
   imports = [
+    ./agent-skills-manager
+    ./agents
     ./antigravity-cli
     ./claude-code
     ./codex
     ./copilot-cli
     # ./mcp
     ./pi
-    ./agents
-    ./agent-skills-manager
+    ./sandbox-runtime
 
     (import ./skills [
       ".pi/agent/skills"

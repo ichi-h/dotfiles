@@ -1,0 +1,22 @@
+{
+  "filesystem": {
+    "denyRead": [
+      "nix/.envrc",
+      "k8s/.envrc",
+      "k8s/key.txt"
+    ],
+    "allowWrite": [
+      "."
+    ],
+    "denyWrite": [
+      ".srt-settings.json",
+      "nix/.envrc",
+      "k8s/.envrc",
+      "k8s/key.txt"
+    ]
+  },
+  "network": {
+    "allowedDomains": [],
+    "deniedDomains": []
+  }
+}

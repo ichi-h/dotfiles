@@ -35,6 +35,15 @@
       "**/.serena/logs"
       ".pi/goals/"
       ".pi/.goals-pool-snapshot.json"
+
+      # srt
+      ".bash_profile"
+      ".bashrc"
+      ".gitconfig"
+      ".idea"
+      ".ripgreprc"
+      ".zprofile"
+      ".zshrc"
     ];
   };
 }
