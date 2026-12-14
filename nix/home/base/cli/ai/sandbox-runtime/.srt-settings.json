@@ -27,10 +27,14 @@
       "~/.pi/agent/sessions",
       "~/.pi/agent/ts-state",
       "~/.pi/agent/codex-usage.json",
+      "~/.pi/agent/trust.json.lock",
       "~/.pi-lens",
       "~/.cache/pi"
     ],
-    "denyWrite": []
+    "denyWrite": [
+      ".srt-settings.json",
+      "**/.srt-settings.json"
+    ]
   },
   "network": {
     "allowedDomains": [

@@ -9,7 +9,6 @@
       "."
     ],
     "denyWrite": [
-      ".srt-settings.json",
       "nix/.envrc",
       "k8s/.envrc",
       "k8s/key.txt"
