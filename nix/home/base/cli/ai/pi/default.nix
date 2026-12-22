@@ -23,7 +23,7 @@ in
         "npm:pi-subagents"
         "npm:pi-sleep-agent"
         # "npm:context-mode"
-        "npm:cc-safety-net"
+        # "npm:cc-safety-net"
         "npm:pi-context-view"
         "npm:pi-goal-x"
         "npm:pi-rewind"
@@ -32,7 +32,7 @@ in
         "npm:@howaboua/pi-codex-provider"
         "npm:@howaboua/pi-codex-web-run"
         "npm:@juicesharp/rpiv-ask-user-question"
-        "npm:@juicesharp/rpiv-todo"
+        # "npm:@juicesharp/rpiv-todo"
         "npm:@ichi-h/pi-auto-router"
       ];
     };
