@@ -11,5 +11,6 @@
     mermaid-cli
     jq
     sqlite
+    python3
   ];
 }
