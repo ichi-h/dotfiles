@@ -30,6 +30,8 @@
       {
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
+            curl
+            jq
             kind
             kubectl
             kubernetes-helm-wrapped

@@ -46,3 +46,13 @@ velero restore create --from-backup app-backup --restore-volumes
 # Delete backup.
 velero backup delete app-backup --confirm
 ```
+
+## Update Hermes Agent
+
+```sh
+# Check the current and latest image tags and digests.
+./scripts/update-hermes-agent.sh
+
+# Update image.tag in releases/hermes-agent/base-values.yaml without deploying.
+./scripts/update-hermes-agent.sh --write
+```
