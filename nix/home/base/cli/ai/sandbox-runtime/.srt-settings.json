@@ -17,20 +17,18 @@
       "~/.npmrc",
       "~/.bash_history",
       "~/.zsh_history",
-      "~/.codex/auth.json",
-      "~/.pi/agent/auth.json"
+      "~/.codex/auth.json"
     ],
     "allowWrite": [
       "/tmp",
-      "~/.pi/agent/cache",
-      "~/.pi/agent/pi-subagents",
-      "~/.pi/agent/sessions",
-      "~/.pi/agent/ts-state",
-      "~/.pi/agent/codex-usage.json",
+      "~/.pi/agent",
       "~/.pi-lens",
       "~/.cache/pi"
     ],
-    "denyWrite": []
+    "denyWrite": [
+      ".srt-settings.json",
+      "**/.srt-settings.json"
+    ]
   },
   "network": {
     "allowedDomains": [
