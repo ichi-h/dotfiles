@@ -1,0 +1,66 @@
+base:
+  rbac:
+    create: false
+  fastSandbox:
+    # The lifecycle server also watches sandbox.fast.io snapshots.
+    namespaces:
+      createSystem: false
+      create: false
+
+opensandbox-controller:
+  controller:
+    image:
+      repository: opensandbox/controller
+    namespaces: [opensandbox]
+    nodeSelector:
+      role: development
+    resources:
+      limits:
+        memory: 256Mi
+
+opensandbox-server:
+  server:
+    image:
+      repository: opensandbox/server
+    nodeSelector:
+      role: development
+    env:
+      - name: OPENSANDBOX_SERVER_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: opensandbox-api
+            key: api-key
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+  configToml: |
+    [server]
+    host = "0.0.0.0"
+    port = 80
+    max_sandbox_timeout_seconds = 3600
+
+    [runtime]
+    type = "kubernetes"
+    execd_image = "opensandbox/execd:release-1.3.1"
+
+    [kubernetes]
+    namespace = "opensandbox"
+    workload_provider = "batchsandbox"
+    batchsandbox_template_file = "/etc/opensandbox/batchsandbox.yaml"
+  extraFiles:
+    batchsandbox.yaml: |
+      spec:
+        template:
+          spec:
+            restartPolicy: Never
+            automountServiceAccountToken: false
+            enableServiceLinks: false
+            nodeSelector:
+              role: development
+            securityContext:
+              seccompProfile:
+                type: RuntimeDefault

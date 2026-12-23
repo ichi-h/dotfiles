@@ -1,0 +1,26 @@
+environments:
+  dev:
+    secrets:
+      - ../../secrets/dev-secrets.yaml
+  prod:
+    secrets:
+      - ../../secrets/prod-secrets.yaml
+---
+releases:
+  - name: opensandbox-resources
+    namespace: opensandbox-system
+    chart: ./resources
+    values:
+      - apiKey: {{ required "opensandbox.apiKey is required" .Values.opensandbox.apiKey | quote }}
+  - name: opensandbox
+    namespace: opensandbox-system
+    chart: {{ requiredEnv "OPENSANDBOX_CHART" | quote }}
+    skipDeps: true
+    needs:
+      - opensandbox-system/opensandbox-resources
+    values:
+      - ./base-values.yaml
+      - opensandbox-server:
+          server:
+            podAnnotations:
+              checksum/api-key: {{ .Values.opensandbox.apiKey | sha256sum | quote }}

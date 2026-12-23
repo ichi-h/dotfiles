@@ -15,3 +15,6 @@ nodes:
     extraMounts:
       - hostPath: ./volumes
         containerPath: /mnt/k8s/volumes
+  - role: worker
+    labels:
+      role: development

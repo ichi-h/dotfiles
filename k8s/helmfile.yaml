@@ -25,6 +25,8 @@ helmfiles:
     inherits: [repositories]
   - path: ./releases/grafana/helmfile.yaml
     inherits: [repositories]
+  - path: ./releases/opensandbox/helmfile.yaml.gotmpl
+    inherits: [repositories]
   - path: ./releases/hermes-agent/helmfile.yaml
     inherits: [repositories]
   - path: ./releases/loki/helmfile.yaml
