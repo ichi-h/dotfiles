@@ -53,7 +53,7 @@ in
       models = [
         {
           provider = "openai-codex";
-          model = "gpt-6.2-astra";
+          model = "gpt-6.3-astra";
           rule = "Use for tasks requiring exceptional reasoning, advanced problem-solving, nuanced judgment, or high-quality outputs. Avoid using it for routine tasks or straightforward execution that does not require advanced capabilities.";
         }
         {
