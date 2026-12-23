@@ -56,3 +56,39 @@ spec:
               app.kubernetes.io/name: opensandbox-server
       ports:
         - port: 44772
+{{- if .Values.githubGatewayCA }}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: github-gateway
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: github-gateway
+      ports:
+        - port: 8080
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: github-gateway-ca
+  namespace: opensandbox
+data:
+  ca.crt: {{ .Values.githubGatewayCA | quote }}
+  proxy.sh: |
+    export HTTPS_PROXY=http://github-gateway.github-gateway.svc:8080
+    export https_proxy="$HTTPS_PROXY"
+    export GIT_SSL_CAINFO=/etc/github-gateway/ca.crt GIT_TERMINAL_PROMPT=0
+    export SSL_CERT_FILE=/etc/github-gateway/ca.crt
+    export GH_TOKEN=placeholder GH_PROMPT_DISABLED=1
+{{- end }}

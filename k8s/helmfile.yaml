@@ -13,6 +13,8 @@ repositories:
     url: https://charts.rook.io/release
   - name: helmforge
     url: https://repo.helmforge.dev
+  - name: external-secrets
+    url: https://charts.external-secrets.io
 
 environments:
   dev: {}
@@ -24,6 +26,8 @@ helmfiles:
   - path: ./releases/ceph/operator/helmfile.yaml
     inherits: [repositories]
   - path: ./releases/grafana/helmfile.yaml
+    inherits: [repositories]
+  - path: ./releases/github-gateway/helmfile.yaml.gotmpl
     inherits: [repositories]
   - path: ./releases/opensandbox/helmfile.yaml.gotmpl
     inherits: [repositories]

@@ -1,0 +1,27 @@
+environments:
+  dev:
+    secrets:
+      - ../../secrets/dev-secrets.yaml
+  prod:
+    secrets:
+      - ../../secrets/prod-secrets.yaml
+---
+{{ if .Values | get "githubGateway.enabled" false }}
+releases:
+  - name: external-secrets
+    namespace: external-secrets
+    chart: external-secrets/external-secrets
+    version: 2.15.0
+    wait: true
+    values:
+      - ./external-secrets.yaml
+  - name: github-gateway
+    namespace: github-gateway
+    chart: ./resources
+    needs:
+      - external-secrets/external-secrets
+    disableValidationOnInstall: true
+    wait: true
+    values:
+      - {{ .Values.githubGateway | toYaml | nindent 8 }}
+{{ end }}

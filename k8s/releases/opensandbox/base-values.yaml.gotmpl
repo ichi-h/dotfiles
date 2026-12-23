@@ -64,3 +64,15 @@ opensandbox-server:
             securityContext:
               seccompProfile:
                 type: RuntimeDefault
+{{ if .Values | get "githubGateway.enabled" false }}
+            volumes:
+              - name: github-gateway-ca
+                configMap:
+                  name: github-gateway-ca
+            containers:
+              - name: sandbox
+                volumeMounts:
+                  - name: github-gateway-ca
+                    mountPath: /etc/github-gateway
+                    readOnly: true
+{{ end }}

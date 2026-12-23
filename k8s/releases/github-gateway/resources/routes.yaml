@@ -1,0 +1,54 @@
+# Rendered by ESO, not Helm. No catch-all virtual host or dynamic upstream.
+version_info: "{{ .token | sha256sum }}"
+resources:
+  - "@type": type.googleapis.com/envoy.config.route.v3.RouteConfiguration
+    name: github
+    virtual_hosts:
+      - name: git
+        domains: [github.com, "github.com:443"]
+        routes:
+          - match:
+              safe_regex:
+                regex: "/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/\
+                  (info/refs|git-upload-pack|git-receive-pack)"
+              headers:
+                - name: ":method"
+                  string_match:
+                    safe_regex:
+                      regex: GET|POST
+            route:
+              cluster: github.com
+              host_rewrite_literal: github.com
+              timeout: 0s
+            request_headers_to_add:
+              - header:
+                  key: authorization
+                  value: >-
+                    Basic {{ printf "x-access-token:%s" .token | b64enc }}
+                append_action: OVERWRITE_IF_EXISTS_OR_ADD
+      - name: api
+        domains: [api.github.com, "api.github.com:443"]
+        routes:
+          - match:
+              safe_regex:
+                regex: '/(graphql|repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pulls)'
+              headers:
+                - name: ":method"
+                  string_match:
+                    exact: POST
+            route: &api
+              cluster: api.github.com
+              host_rewrite_literal: api.github.com
+              timeout: 60s
+          - match:
+              prefix: /repos/
+              headers:
+                - name: ":method"
+                  string_match:
+                    exact: GET
+            route: *api
+        request_headers_to_add:
+          - header:
+              key: authorization
+              value: 'Bearer {{ .token }}'
+            append_action: OVERWRITE_IF_EXISTS_OR_ADD

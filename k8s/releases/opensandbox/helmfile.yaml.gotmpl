@@ -12,6 +12,9 @@ releases:
     chart: ./resources
     values:
       - apiKey: {{ required "opensandbox.apiKey is required" .Values.opensandbox.apiKey | quote }}
+{{ if .Values | get "githubGateway.enabled" false }}
+        githubGatewayCA: {{ required "githubGateway.tls.ca is required" .Values.githubGateway.tls.ca | quote }}
+{{ end }}
   - name: opensandbox
     namespace: opensandbox-system
     chart: {{ requiredEnv "OPENSANDBOX_CHART" | quote }}
@@ -19,7 +22,7 @@ releases:
     needs:
       - opensandbox-system/opensandbox-resources
     values:
-      - ./base-values.yaml
+      - ./base-values.yaml.gotmpl
       - opensandbox-server:
           server:
             podAnnotations:
