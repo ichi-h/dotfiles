@@ -1,0 +1,4 @@
+---
+# Environment values and SOPS supply the required fields at deployment time.
+hermesAgent: {}
+ingress: {}

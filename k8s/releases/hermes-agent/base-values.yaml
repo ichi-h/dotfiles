@@ -1,10 +1,16 @@
 fullnameOverride: hermes-agent
 
 image:
+  # yamllint disable-line rule:line-length
   tag: v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0
 
 # The gateway also enforces dashboard authentication when publicUrl is set.
 extraEnv:
+  - name: OPEN_SANDBOX_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: hermes-agent-opensandbox
+        key: api-key
   - name: HERMES_DASHBOARD_BASIC_AUTH_USERNAME
     valueFrom:
       secretKeyRef:
@@ -23,6 +29,19 @@ extraEnv:
 
 config:
   policy: seed
+  values:
+    mcp_servers:
+      opensandbox:
+        # Hermes bundles uv outside PATH in an architecture-specific directory.
+        command: /bin/sh
+        args:
+          - -c
+          - >-
+            exec /opt/hermes/tools/uv-*/uvx opensandbox-mcp==1.3.1
+            --protocol http --use-server-proxy
+        env:
+          OPEN_SANDBOX_DOMAIN: opensandbox-server.opensandbox-system.svc:80
+          OPEN_SANDBOX_API_KEY: "${OPEN_SANDBOX_API_KEY}"
 
 dashboard:
   enabled: true
@@ -44,6 +63,7 @@ credentials:
 agent:
   toolsets:
     - memory
+    - mcp-opensandbox
 
 service:
   type: ClusterIP
@@ -54,6 +74,16 @@ ingress:
 networkPolicy:
   enabled: true
   ingressFrom: []
+  extraEgress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: opensandbox-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: opensandbox-server
+      ports:
+        - port: 80
 
 persistence:
   enabled: true

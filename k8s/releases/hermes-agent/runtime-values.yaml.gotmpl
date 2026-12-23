@@ -3,4 +3,5 @@ dashboard:
 persistence:
   size: {{ .Values.persistence.size }}
 podAnnotations:
+  checksum/opensandbox: {{ .Values.opensandbox.apiKey | sha256sum | quote }}
   checksum/hermes-secrets: {{ .Values.hermesAgent | toJson | sha256sum | quote }}
