@@ -4,9 +4,29 @@ FROM debian:trixie-slim AS base
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        bash ca-certificates coreutils curl diffutils fd-find file findutils \
-        gawk gh git grep gzip jq less libstdc++6 make ncurses-term nix-bin openssh-client \
-        patch python3 ripgrep sed tar tree unzip xz-utils zip \
+    bash \
+    ca-certificates \
+    coreutils \
+    curl \
+    diffutils \
+    fd-find \
+    file \
+    findutils \
+    gh \
+    git \
+    grep \
+    gzip \
+    jq \
+    nix-bin \
+    openssh-client \
+    patch \
+    python3 \
+    ripgrep \
+    sed \
+    tar \
+    unzip \
+    xz-utils \
+    zip \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
