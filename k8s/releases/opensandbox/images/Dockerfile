@@ -1,6 +1,6 @@
 FROM node:24-trixie-slim AS node
 
-FROM debian:trixie-slim AS base
+FROM debian:trixie-slim AS common
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -60,7 +60,12 @@ USER 1000:1000
 WORKDIR /workspace
 CMD ["/bin/sleep", "infinity"]
 
-FROM base AS pi
+FROM common AS base
+COPY hermes.gitconfig /etc/gitconfig
+
+FROM common AS pi
+COPY pi.gitconfig /etc/gitconfig
+
 USER root
 RUN npm install --global --no-audit --no-fund --cache /tmp/npm-cache @earendil-works/pi-coding-agent \
     && rm -rf /tmp/npm-cache
