@@ -59,25 +59,61 @@ velero backup delete app-backup --confirm
 
 ## dev-sandbox-images
 
-Development sandbox images for AI coding agents, built with Nix.
+Development sandbox images for AI coding agents, based on `debian:trixie-slim`.
 
-- `base-image`: Nix and common development tools.
-- `pi-image`: The base image plus Pi, without custom skills, extensions, or personal settings.
+- `base`: Common development tools and single-user Nix with flakes enabled.
+- `pi`: The base image plus Pi, without custom skills, extensions, or personal settings.
 
 ### Build and test locally
 
-Run these commands from the repository root on Linux with Nix flakes enabled and Docker running.
+Run these commands from the `k8s/` directory with Docker running.
 
 #### Base image
 
 ```sh
-docker load -i "$(nix build --no-link --print-out-paths path:.#base-image)"
-docker run --rm dev-sandbox-base:local bash -ec 'git --version; nix --version'
+# Build image
+docker build --target base -t dev-sandbox-base:local releases/opensandbox/images
+
+# Check version
+docker run -d --rm --name dev-sandbox-base dev-sandbox-base:local
+
+# Run bash
+docker exec -it dev-sandbox-base bash
+
+# Stop container
+docker stop dev-sandbox-base
+
+# Remove image
+docker rmi dev-sandbox-base:local
 ```
 
 #### Pi image
 
 ```sh
-docker load -i "$(nix build --no-link --print-out-paths path:.#pi-image)"
-docker run --rm dev-sandbox-pi:local pi --version
+# Build image
+docker build --target pi -t dev-sandbox-pi:local releases/opensandbox/images
+
+# Check version
+docker run -d --rm --name dev-sandbox-pi dev-sandbox-pi:local
+
+# Run bash
+docker exec -it dev-sandbox-pi bash
+
+# Stop container
+docker stop dev-sandbox-pi
+
+# Remove image
+docker rmi dev-sandbox-pi:local
 ```
+
+Both images can run `nix flake` and `nix build` as the `sandbox` user without a
+Nix daemon. Fetching remote flake inputs and binary caches still requires network
+access to those endpoints.
+
+### GitHub gateway
+
+When the gateway is enabled, OpenSandbox mounts its CA at `/etc/github-gateway/ca.crt`.
+Bash loads the proxy settings from `/etc/profile.d/github-gateway.sh` and only enables
+them when the CA is present. For a direct invocation that needs the gateway, run it
+through Bash (for example, `bash -c 'gh repo view'`). The ConfigMap no longer
+provides `/etc/github-gateway/proxy.sh`.
