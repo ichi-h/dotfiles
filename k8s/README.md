@@ -105,15 +105,3 @@ docker stop dev-sandbox-pi
 # Remove image
 docker rmi dev-sandbox-pi:local
 ```
-
-Both images can run `nix flake` and `nix build` as the `sandbox` user without a
-Nix daemon. Fetching remote flake inputs and binary caches still requires network
-access to those endpoints.
-
-### GitHub gateway
-
-When the gateway is enabled, OpenSandbox mounts its CA at `/etc/github-gateway/ca.crt`.
-Bash loads the proxy settings from `/etc/profile.d/github-gateway.sh` and only enables
-them when the CA is present. For a direct invocation that needs the gateway, run it
-through Bash (for example, `bash -c 'gh repo view'`). The ConfigMap no longer
-provides `/etc/github-gateway/proxy.sh`.
