@@ -58,6 +58,8 @@ opensandbox-server:
           spec:
             restartPolicy: Never
             automountServiceAccountToken: false
+            imagePullSecrets:
+              - name: ecr-pull
             enableServiceLinks: false
             nodeSelector:
               role: development

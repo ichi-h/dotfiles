@@ -12,6 +12,11 @@ releases:
     chart: ./resources
     values:
       - apiKey: {{ required "opensandbox.apiKey is required" .Values.opensandbox.apiKey | quote }}
+        ecrReader:
+          {{- .Values.opensandbox.ecrReader | toYaml | nindent 10 }}
+{{ with env "AWS_REGION" }}
+          region: {{ . | quote }}
+{{ end }}
 {{ if .Values | get "githubGateway.enabled" false }}
         githubGatewayCA: {{ required "githubGateway.tls.ca is required" .Values.githubGateway.tls.ca | quote }}
 {{ end }}
