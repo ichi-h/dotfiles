@@ -1,0 +1,133 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-gateway
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: llm-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: llm-gateway
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum | quote }}
+        checksum/credentials: {{ include (print $.Template.BasePath "/credentials.yaml") . | sha256sum | quote }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        role: development
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      # A new Pod gets a fresh key; individual container restarts retain it.
+      initContainers:
+        - name: init-auth
+          image: &node node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+          command: [node, -e]
+          args:
+            - |
+              const key = 'sk-' + require('node:crypto').randomBytes(32).toString('hex');
+              require('node:fs').writeFileSync('/auth/master', key, { mode: 0o600 });
+          securityContext: &restricted
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: auth
+              mountPath: /auth
+      containers:
+        - name: gateway
+          image: *node
+          command: [node, /config/gateway.mjs]
+          securityContext: *restricted
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - &config
+              name: config
+              mountPath: /config
+              readOnly: true
+            - &auth
+              name: auth
+              mountPath: /auth
+              readOnly: true
+        - name: litellm
+          image: ghcr.io/berriai/litellm:v1.115.0@sha256:985c86adab944dc7d8dc88ff8a1b8d325c221b196c965ab1747f29eb5a33fc07
+          securityContext: *restricted
+          # No management endpoint on the Pod IP, even if a CNI ignores policies.
+          command: [python, -c]
+          args:
+            - |
+              import os, pathlib, sys
+              key = pathlib.Path('/auth/master').read_text().strip()
+              if not key:
+                  raise SystemExit('missing internal key')
+              os.environ['LITELLM_MASTER_KEY'] = key
+              os.execvp('litellm', ['litellm', *sys.argv[1:]])
+            - --host
+            - 127.0.0.1
+            - --port
+            - "4000"
+            - --config
+            - /config/config.yaml
+          env:
+            - name: OPENROUTER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-credentials
+                  key: openrouter-api-key
+            - name: LITELLM_LOCAL_MODEL_COST_MAP
+              value: "True"
+            - name: LITELLM_TELEMETRY
+              value: "False"
+            - name: HOME
+              value: /tmp
+          readinessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/readiness', timeout=3)
+            timeoutSeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - *config
+            - *auth
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: litellm-config
+        - name: auth
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

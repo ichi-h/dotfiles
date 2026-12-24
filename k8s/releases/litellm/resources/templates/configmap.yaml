@@ -3,6 +3,8 @@ kind: ConfigMap
 metadata:
   name: litellm-config
 data:
+  gateway.mjs: |
+    {{- .Files.Get "gateway.mjs" | nindent 4 }}
   config.yaml: |
     model_list:
       - model_name: or-code

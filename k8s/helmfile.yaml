@@ -29,6 +29,8 @@ helmfiles:
     inherits: [repositories]
   - path: ./releases/github-gateway/helmfile.yaml.gotmpl
     inherits: [repositories]
+  - path: ./releases/litellm/helmfile.yaml.gotmpl
+    inherits: [repositories]
   - path: ./releases/opensandbox/helmfile.yaml.gotmpl
     inherits: [repositories]
   - path: ./releases/hermes-agent/helmfile.yaml
