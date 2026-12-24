@@ -1,0 +1,53 @@
+{{- if eq .Values.chatgpt.mode "login" }}
+# Only run OAuth via kubectl exec: device codes must not appear in Pod logs.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: litellm-chatgpt-login
+  labels:
+    app.kubernetes.io/name: litellm-chatgpt-login
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 1800
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  nodeSelector:
+    role: development
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    fsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: login
+      image: {{ .Values.image }}
+      command: [python, -c, "import time; time.sleep(1800)"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+      env:
+        - name: CHATGPT_TOKEN_DIR
+          value: /data/chatgpt
+        - name: HOME
+          value: /tmp
+        - name: LITELLM_LOCAL_MODEL_COST_MAP
+          value: "True"
+        - name: LITELLM_TELEMETRY
+          value: "False"
+      volumeMounts:
+        - name: chatgpt
+          mountPath: /data/chatgpt
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: chatgpt
+      persistentVolumeClaim:
+        claimName: litellm-chatgpt
+    - name: tmp
+      emptyDir:
+        sizeLimit: 256Mi
+{{- end }}

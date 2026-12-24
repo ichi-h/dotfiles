@@ -3,6 +3,7 @@ kind: Deployment
 metadata:
   name: llm-gateway
 spec:
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -49,6 +50,11 @@ spec:
           image: *node
           command: [node, /config/gateway.mjs]
           securityContext: *restricted
+          {{- if eq .Values.chatgpt.mode "enabled" }}
+          env:
+            - name: CHATGPT_ENABLED
+              value: "true"
+          {{- end }}
           ports:
             - name: http
               containerPort: 8080
@@ -71,13 +77,14 @@ spec:
               mountPath: /auth
               readOnly: true
         - name: litellm
-          image: ghcr.io/berriai/litellm:v1.115.0@sha256:985c86adab944dc7d8dc88ff8a1b8d325c221b196c965ab1747f29eb5a33fc07
+          image: {{ .Values.image }}
           securityContext: *restricted
           # No management endpoint on the Pod IP, even if a CNI ignores policies.
           command: [python, -c]
           args:
             - |
               import os, pathlib, sys
+              os.umask(0o077)
               key = pathlib.Path('/auth/master').read_text().strip()
               if not key:
                   raise SystemExit('missing internal key')
@@ -87,9 +94,15 @@ spec:
             - 127.0.0.1
             - --port
             - "4000"
+            - --num_workers
+            - "1"
             - --config
             - /config/config.yaml
           env:
+            {{- if eq .Values.chatgpt.mode "enabled" }}
+            - name: CHATGPT_TOKEN_DIR
+              value: /data/chatgpt
+            {{- end }}
             - name: OPENROUTER_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -118,9 +131,18 @@ spec:
           volumeMounts:
             - *config
             - *auth
+            {{- if eq .Values.chatgpt.mode "enabled" }}
+            - name: chatgpt
+              mountPath: /data/chatgpt
+            {{- end }}
             - name: tmp
               mountPath: /tmp
       volumes:
+        {{- if eq .Values.chatgpt.mode "enabled" }}
+        - name: chatgpt
+          persistentVolumeClaim:
+            claimName: litellm-chatgpt
+        {{- end }}
         - name: config
           configMap:
             name: litellm-config
