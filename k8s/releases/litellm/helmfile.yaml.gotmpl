@@ -13,6 +13,9 @@ releases:
     chart: ./resources
     wait: true
     values:
-      - openrouter:
+      - chatgpt:
+          mode: {{ .Values | get "litellm.chatgpt.mode" "disabled" | quote }}
+          storageType: {{ if eq .Environment.Name "prod" }}ceph{{ else }}local{{ end }}
+        openrouter:
           apiKey: {{ .Values | get "litellm.openrouter.apiKey" "" | quote }}
 {{ end }}

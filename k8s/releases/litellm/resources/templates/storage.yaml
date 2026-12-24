@@ -1,0 +1,45 @@
+{{- if not (has .Values.chatgpt.mode (list "disabled" "login" "enabled")) }}
+{{- fail "chatgpt.mode must be disabled, login or enabled" }}
+{{- end }}
+{{- if ne .Values.chatgpt.mode "disabled" }}
+{{- if eq .Values.chatgpt.storageType "ceph" }}
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: litellm-chatgpt
+  annotations:
+    helm.sh/resource-policy: keep
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+provisioner: rook-ceph.rbd.csi.ceph.com
+allowVolumeExpansion: true
+parameters:
+  clusterID: rook-ceph
+  pool: ceph-blockpool
+  imageFormat: "2"
+  imageFeatures: layering
+  csi.storage.k8s.io/fstype: ext4
+  {{- range list "provisioner" "controller-expand" "controller-publish" "node-stage" }}
+  csi.storage.k8s.io/{{ . }}-secret-name: rook-csi-rbd-{{ if eq . "node-stage" }}node{{ else }}provisioner{{ end }}
+  csi.storage.k8s.io/{{ . }}-secret-namespace: rook-ceph
+  {{- end }}
+---
+{{- else if ne .Values.chatgpt.storageType "local" }}
+{{- fail "unknown chatgpt.storageType" }}
+{{- end }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: litellm-chatgpt
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    velero.io/exclude-from-backup: "true"
+spec:
+  # The kind development worker does not mount the application nodes’ ./volumes.
+  storageClassName: {{ if eq .Values.chatgpt.storageType "ceph" }}litellm-chatgpt{{ else }}standard{{ end }}
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+{{- end }}

@@ -11,6 +11,13 @@ data:
         litellm_params:
           model: openrouter/openai/gpt-4.1-mini
           api_key: os.environ/OPENROUTER_API_KEY
+      {{- if eq .Values.chatgpt.mode "enabled" }}
+      - model_name: chatgpt-code
+        model_info:
+          mode: responses
+        litellm_params:
+          model: chatgpt/gpt-5.3-codex
+      {{- end }}
     general_settings:
       master_key: os.environ/LITELLM_MASTER_KEY
       store_model_in_db: false

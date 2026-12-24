@@ -12,6 +12,21 @@
           "input": ["text"],
           "contextWindow": 1047576,
           "maxTokens": 32768
+        },
+        {
+          "id": "chatgpt-code",
+          "name": "GPT-5.3 Codex (ChatGPT)",
+          "api": "openai-responses",
+          "reasoning": true,
+          "thinkingLevelMap": { "minimal": "low" },
+          "input": ["text"],
+          "contextWindow": 272000,
+          "maxTokens": 128000,
+          "compat": {
+            "supportsMaxOutputTokens": false,
+            "promptCacheKeyMode": "disabled",
+            "supportsLongCacheRetention": false
+          }
         }
       ]
     }
