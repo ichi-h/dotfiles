@@ -15,6 +15,8 @@ permissions:
 jobs:
   publish:
     if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: opensandbox-ecr-publish
     runs-on: ubuntu-latest
     steps:
       # v6.1.0
@@ -40,12 +42,12 @@ jobs:
       - uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47
         id: ecr
 
-      - name: Push commit-tagged images
+      - name: Push latest images
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
         run: |
           for target in base pi; do
-            image="$REGISTRY/dev-sandbox/$target:$GITHUB_SHA"
+            image="$REGISTRY/dev-sandbox/$target:latest"
             docker tag "dev-sandbox/$target" "$image"
             docker push "$image"
             echo "- $image" >> "$GITHUB_STEP_SUMMARY"

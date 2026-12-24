@@ -50,6 +50,7 @@ opensandbox-server:
     [kubernetes]
     namespace = "opensandbox"
     workload_provider = "batchsandbox"
+    image_pull_policy = "Always"
     batchsandbox_template_file = "/etc/opensandbox/batchsandbox.yaml"
   extraFiles:
     batchsandbox.yaml: |
