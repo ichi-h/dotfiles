@@ -61,10 +61,11 @@ WORKDIR /workspace
 CMD ["/bin/sleep", "infinity"]
 
 FROM common AS base
-# Hermes uses the base image; keep its commit attribution out of the pi image.
 COPY hermes.gitconfig /etc/gitconfig
 
 FROM common AS pi
+COPY pi.gitconfig /etc/gitconfig
+
 USER root
 RUN npm install --global --no-audit --no-fund --cache /tmp/npm-cache @earendil-works/pi-coding-agent \
     && rm -rf /tmp/npm-cache
