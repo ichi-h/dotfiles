@@ -62,7 +62,7 @@ velero backup delete app-backup --confirm
 Development sandbox images for AI coding agents, based on `debian:trixie-slim`.
 
 - `base`: Common development tools and single-user Nix with flakes enabled.
-- `pi`: The base image plus Pi, without custom skills, extensions, or personal settings.
+- `pi`: The base image plus Pi, with its own settings, extension, and skill directories.
 
 ### Build and test locally
 

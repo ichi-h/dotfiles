@@ -44,4 +44,22 @@ FROM base AS pi
 USER root
 RUN npm install --global --no-audit --no-fund --cache /tmp/npm-cache @earendil-works/pi-coding-agent \
     && rm -rf /tmp/npm-cache
+
+COPY --chown=1000:1000 pi/ /home/sandbox/.pi/agent/
 USER 1000:1000
+
+RUN <<'EOF'
+set -eu
+export npm_config_cache=/tmp/pi-npm-cache
+
+# Extensions
+pi install \
+    npm:pi-lens@4.8.0 \
+    npm:pi-subagents@0.91.0
+
+# Skills
+# export DISABLE_TELEMETRY=1
+# npx --yes skills@1.12.2 add mattpocock/skills --global --yes --agent pi --skill grilling
+
+rm -rf "$npm_config_cache"
+EOF
