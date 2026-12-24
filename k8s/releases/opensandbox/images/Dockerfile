@@ -73,9 +73,8 @@ set -eu
 export npm_config_cache=/tmp/pi-npm-cache
 
 # Extensions
-pi install \
-    npm:pi-lens@4.8.0 \
-    npm:pi-subagents@0.91.0
+pi install npm:pi-lens@4.8.0
+pi install npm:pi-subagents@0.91.0
 
 # Skills
 # export DISABLE_TELEMETRY=1
