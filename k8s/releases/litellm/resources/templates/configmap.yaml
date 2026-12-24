@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: litellm-config
+data:
+  config.yaml: |
+    model_list:
+      - model_name: or-code
+        litellm_params:
+          model: openrouter/openai/gpt-4.1-mini
+          api_key: os.environ/OPENROUTER_API_KEY
+    general_settings:
+      master_key: os.environ/LITELLM_MASTER_KEY
+      store_model_in_db: false

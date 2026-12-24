@@ -1,1 +1,4 @@
-{}
+{
+  "defaultProvider": "sandbox",
+  "defaultModel": "or-code"
+}
