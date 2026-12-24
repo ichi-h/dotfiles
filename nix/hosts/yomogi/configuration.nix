@@ -11,7 +11,10 @@
     ./hardware-configuration.nix
     ../../modules/base
     ../../modules/k8s/master.nix
+    ../../modules/k8s/helmfile-cd.nix
   ];
+
+  services.helmfile-cd.mode = "diff";
 
   boot = {
     kernel.sysctl."vm.mmap_rnd_bits" = lib.mkForce 24;
