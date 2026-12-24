@@ -60,6 +60,11 @@
             velero
           ];
         };
+
+        packages = {
+          base-image = import ./releases/opensandbox/images/base.nix { inherit pkgs; };
+          pi-image = import ./releases/opensandbox/images/pi.nix { inherit pkgs; };
+        };
       }
     );
 }

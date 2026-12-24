@@ -56,3 +56,28 @@ velero backup delete app-backup --confirm
 # Update image.tag in releases/hermes-agent/base-values.yaml without deploying.
 ./scripts/update-hermes-agent.sh --write
 ```
+
+## dev-sandbox-images
+
+Development sandbox images for AI coding agents, built with Nix.
+
+- `base-image`: Nix and common development tools.
+- `pi-image`: The base image plus Pi, without custom skills, extensions, or personal settings.
+
+### Build and test locally
+
+Run these commands from the repository root on Linux with Nix flakes enabled and Docker running.
+
+#### Base image
+
+```sh
+docker load -i "$(nix build --no-link --print-out-paths path:.#base-image)"
+docker run --rm dev-sandbox-base:local bash -ec 'git --version; nix --version'
+```
+
+#### Pi image
+
+```sh
+docker load -i "$(nix build --no-link --print-out-paths path:.#pi-image)"
+docker run --rm dev-sandbox-pi:local pi --version
+```
