@@ -7,15 +7,13 @@ mode: the flake, Helmfile templates and hooks can execute code. Keep changes to
 
 ## First run
 
-1. On yomogi, from your usual `dotfiles/k8s` directory, provision the age key
-   outside Git and the Nix store. Repeat this when rotating the key.
+The service reuses the existing `~/dotfiles/k8s/key.txt` in the configured
+user's home on yomogi. Keep the file private (mode `0600`) and its parent
+directories trusted: systemd reads the path as root at each service start.
+Only the path goes into the NixOS configuration. Rotate the key in place;
+no separate copy or `AGE_KEY` export is needed.
 
-   ```sh
-   sudo install -d -m 0700 /etc/helmfile-cd
-   sudo install -m 0600 key.txt /etc/helmfile-cd/key.txt
-   ```
-
-2. Rebuild yomogi as usual with `services.helmfile-cd.mode = "diff"`. The unit
+1. Rebuild yomogi as usual with `services.helmfile-cd.mode = "diff"`. The unit
    uses `/etc/kubernetes/cluster-admin.kubeconfig`, a private HOME, and a fresh
    snapshot of `main:k8s` with its own `use flake` envrc. It does not read your
    local `.envrc` or shell exports. Mirror any extra non-secret overrides (e.g.
@@ -26,7 +24,7 @@ mode: the flake, Helmfile templates and hooks can execute code. Keep changes to
    sudo journalctl -u helmfile-cd.service -n 30
    ```
 
-3. Confirm the commit and diff result. Rendered output and errors can contain
+2. Confirm the commit and diff result. Rendered output and errors can contain
    secrets, so the journal only gets a status for the direnv command. Inspect
    the full diff privately at the same revision with `sudo direnv exec . helmfile
    -e prod diff`. Change the mode in `nix/hosts/yomogi/configuration.nix` to

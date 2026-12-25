@@ -1,6 +1,13 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  impurelibs,
+  ...
+}:
 let
   inherit (config.services.helmfile-cd) mode;
+  userHome = config.users.users.${impurelibs.secrets.username}.home;
 in
 {
   options.services.helmfile-cd.mode = lib.mkOption {
@@ -40,7 +47,7 @@ in
         User = "root";
         StateDirectory = "helmfile-cd";
         StateDirectoryMode = "0700";
-        LoadCredential = "age-key:/etc/helmfile-cd/key.txt";
+        LoadCredential = "age-key:${userHome}/dotfiles/k8s/key.txt";
         PrivateTmp = true;
         UMask = "0077";
         TimeoutStartSec = "45min";
