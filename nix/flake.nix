@@ -83,7 +83,7 @@
       };
 
       homeConfigurations = {
-        "linux-cui-x86" = home-manager.lib.homeManagerConfiguration {
+        "linux-core-x86" = home-manager.lib.homeManagerConfiguration {
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           extraSpecialArgs = {
             inherit
@@ -93,9 +93,9 @@
             vars = import ./vars;
             impurelibs = import ./impurelibs;
           };
-          modules = [ ./home/linux/home-for-cui.nix ];
+          modules = [ ./home/linux/core.nix ];
         };
-        "linux-gui-x86" = home-manager.lib.homeManagerConfiguration {
+        "linux-dev-x86" = home-manager.lib.homeManagerConfiguration {
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           extraSpecialArgs = {
             inherit
@@ -105,9 +105,21 @@
             vars = import ./vars;
             impurelibs = import ./impurelibs;
           };
-          modules = [ ./home/linux/home-for-gui.nix ];
+          modules = [ ./home/linux/dev.nix ];
         };
-        "linux-cui-aarch64" = home-manager.lib.homeManagerConfiguration {
+        "linux-desktop-x86" = home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          extraSpecialArgs = {
+            inherit
+              inputs
+              outputs
+              ;
+            vars = import ./vars;
+            impurelibs = import ./impurelibs;
+          };
+          modules = [ ./home/linux/desktop.nix ];
+        };
+        "linux-core-aarch64" = home-manager.lib.homeManagerConfiguration {
           pkgs = nixpkgs.legacyPackages.aarch64-linux;
           extraSpecialArgs = {
             inherit
@@ -117,7 +129,7 @@
             vars = import ./vars;
             impurelibs = import ./impurelibs;
           };
-          modules = [ ./home/linux/home-for-cui.nix ];
+          modules = [ ./home/linux/core.nix ];
         };
         "darwin" = home-manager.lib.homeManagerConfiguration {
           pkgs = nixpkgs.legacyPackages.aarch64-darwin;

@@ -7,7 +7,8 @@
 }:
 {
   imports = [
-    ../base/cli
+    ../base/cli/core.nix
+    ../base/cli/dev.nix
     ../base/home.nix
     ./base
   ];
