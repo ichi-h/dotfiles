@@ -14,7 +14,7 @@
     ../../modules/k8s/helmfile-cd.nix
   ];
 
-  services.helmfile-cd.mode = "diff";
+  services.helmfile-cd.mode = "apply";
 
   boot = {
     kernel.sysctl."vm.mmap_rnd_bits" = lib.mkForce 24;
@@ -66,15 +66,20 @@
     impurelibs.secrets.hashed-user-passwd-yomogi;
 
   # handling high load
-	zramSwap.enable = true;
-	swapDevices = [{ device = "/swapfile"; size = 4096; }];
-	nix.settings = {
-	  max-jobs = 1;
-		cores = 2;
-	};
-	systemd.services.nix-daemon.serviceConfig = {
-	  MemoryHigh = "2800M";
-		MemoryMax = "3200M";
-		OOMScoreAdjust = 500;
-	};
+  zramSwap.enable = true;
+  swapDevices = [
+    {
+      device = "/swapfile";
+      size = 4096;
+    }
+  ];
+  nix.settings = {
+    max-jobs = 1;
+    cores = 2;
+  };
+  systemd.services.nix-daemon.serviceConfig = {
+    MemoryHigh = "2800M";
+    MemoryMax = "3200M";
+    OOMScoreAdjust = 500;
+  };
 }
