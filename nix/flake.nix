@@ -14,7 +14,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    herdr.url = "github:herdrdev/herdr";
     # xremap.url = "github:xremap/nix-flake";
   };
 
@@ -24,7 +23,6 @@
       nixpkgs,
       nix-darwin,
       home-manager,
-      herdr,
       # xremap,
       ...
     }@inputs:
@@ -91,7 +89,6 @@
             inherit
               inputs
               outputs
-              herdr
               ;
             vars = import ./vars;
             impurelibs = import ./impurelibs;
@@ -104,7 +101,6 @@
             inherit
               inputs
               outputs
-              herdr
               ;
             vars = import ./vars;
             impurelibs = import ./impurelibs;
@@ -117,7 +113,6 @@
             inherit
               inputs
               outputs
-              herdr
               ;
             vars = import ./vars;
             impurelibs = import ./impurelibs;
@@ -130,7 +125,6 @@
             inherit
               inputs
               outputs
-              herdr
               ;
             vars = import ./vars;
             impurelibs = import ./impurelibs;

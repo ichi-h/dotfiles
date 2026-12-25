@@ -1,12 +1,11 @@
 {
   pkgs,
   lib,
-  herdr,
   ...
 }:
 {
-  home.packages = [
-    herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
+  home.packages = with pkgs; [
+    herdr
   ];
 
   # Herdr はテーマ等の変更を実行時に config.toml へ書き戻す。
