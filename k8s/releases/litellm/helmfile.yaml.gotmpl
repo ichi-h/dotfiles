@@ -1,0 +1,18 @@
+environments:
+  dev:
+    secrets:
+      - ../../secrets/dev-secrets.yaml
+  prod:
+    secrets:
+      - ../../secrets/prod-secrets.yaml
+---
+{{ if .Values | get "litellm.enabled" false }}
+releases:
+  - name: litellm
+    namespace: litellm
+    chart: ./resources
+    wait: true
+    values:
+      - openrouter:
+          apiKey: {{ .Values | get "litellm.openrouter.apiKey" "" | quote }}
+{{ end }}

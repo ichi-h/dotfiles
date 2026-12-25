@@ -1,0 +1,19 @@
+{
+  "providers": {
+    "sandbox": {
+      "baseUrl": "http://llm-gateway.litellm.svc:8080/v1",
+      "api": "openai-completions",
+      "apiKey": "placeholder",
+      "models": [
+        {
+          "id": "or-code",
+          "name": "GPT-4.1 mini (OpenRouter)",
+          "reasoning": false,
+          "input": ["text"],
+          "contextWindow": 1047576,
+          "maxTokens": 32768
+        }
+      ]
+    }
+  }
+}

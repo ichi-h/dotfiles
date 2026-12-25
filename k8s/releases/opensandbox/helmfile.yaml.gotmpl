@@ -12,6 +12,7 @@ releases:
     chart: ./resources
     values:
       - apiKey: {{ required "opensandbox.apiKey is required" .Values.opensandbox.apiKey | quote }}
+        llmGatewayEnabled: {{ .Values | get "litellm.enabled" false }}
         ecrReader:
           {{- .Values.opensandbox.ecrReader | toYaml | nindent 10 }}
 {{ with env "AWS_REGION" }}
