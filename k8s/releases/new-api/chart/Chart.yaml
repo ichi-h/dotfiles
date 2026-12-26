@@ -1,0 +1,4 @@
+apiVersion: v2
+name: new-api
+version: 0.1.0
+description: Standalone New API for operator access via port-forward

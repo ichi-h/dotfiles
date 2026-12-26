@@ -35,6 +35,8 @@ helmfiles:
     inherits: [repositories]
   - path: ./releases/loki/helmfile.yaml
     inherits: [repositories]
+  - path: ./releases/new-api/helmfile.yaml.gotmpl
+    inherits: [repositories]
   - path: ./releases/nextcloud/helmfile.yaml
     inherits: [repositories]
   - path: ./releases/prometheus/helmfile.yaml

@@ -1,0 +1,16 @@
+environments:
+  dev:
+    values:
+      - storageType: local
+  prod:
+    values:
+      - storageType: ceph
+---
+releases:
+  - name: new-api
+    namespace: new-api
+    createNamespace: true
+    chart: ./chart
+    wait: true
+    values:
+      - storageType: {{ .Values.storageType | quote }}
