@@ -18,6 +18,7 @@ mkdir -p volumes/traefik
 
 mkdir -p volumes/grafana
 mkdir -p volumes/hermes-agent
+mkdir -p -m 700 volumes/new-api
 
 if ! kind get clusters | grep -q '^kind$'; then
   echo "Creating kind cluster..."

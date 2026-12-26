@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: new-api
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  storageClassName: new-api
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: new-api
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+{{- if eq .Values.storageType "ceph" }}
+provisioner: rook-ceph.rbd.csi.ceph.com
+allowVolumeExpansion: true
+parameters:
+  clusterID: rook-ceph
+  pool: ceph-blockpool
+  imageFormat: "2"
+  imageFeatures: layering
+  csi.storage.k8s.io/fstype: ext4
+  {{- range list "provisioner" "controller-expand" "controller-publish" "node-stage" }}
+  csi.storage.k8s.io/{{ . }}-secret-name: rook-csi-rbd-{{ if eq . "node-stage" }}node{{ else }}provisioner{{ end }}
+  csi.storage.k8s.io/{{ . }}-secret-namespace: rook-ceph
+  {{- end }}
+{{- else if eq .Values.storageType "local" }}
+provisioner: kubernetes.io/no-provisioner
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: new-api-pv
+spec:
+  storageClassName: new-api
+  capacity:
+    storage: 5Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  local:
+    path: /mnt/k8s/volumes/new-api
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: role
+              operator: In
+              values: [application]
+{{- else }}
+{{- fail "unknown storageType" }}
+{{- end }}
