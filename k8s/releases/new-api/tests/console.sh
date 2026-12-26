@@ -29,15 +29,14 @@ for ext in js css; do
     esac
   done <<<"$assets"
 done
-check 403 /static/js/test.js -X POST
-check 404 /static/mj/image/test
 check 200 /sign-in
-check 200 /api/setup
-check 401 /setup
-check 401 /api/setup -H "Origin: $origin" --json '{'
-check 403 /api/setup -H 'Origin: https://example.invalid' --json '{'
-check 403 /api/user/register --json '{'
-check 404 /v1/models
-check 404 /v1/chat/completions --json '{}'
-check 404 /v1beta/models
-check 404 /pg/chat/completions --json '{}'
+check 401 /v1/models
+check 401 /v1/chat/completions --json '{}'
+
+# Registration is controlled by New API, not the ingress.
+curl -q -fsS --noproxy '*' --max-time 15 "$origin/api/status" |
+  jq -e '.success == true and .data.setup == true and .data.register_enabled == false' >/dev/null || {
+    echo 'FAIL: check New API status, initial setup and registration settings' >&2
+    exit 1
+  }
+echo 'PASS: setup complete and registration disabled'

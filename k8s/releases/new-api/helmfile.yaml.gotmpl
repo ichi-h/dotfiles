@@ -4,15 +4,11 @@ environments:
       - storageType: local
         host: new-api.localhost
         certResolver: ""
-    secrets:
-      - ../../secrets/dev-secrets.yaml
   prod:
     values:
       - storageType: ceph
         host: new-api.home.ichi-h.com
         certResolver: cloudflare-resolver
-    secrets:
-      - ../../secrets/prod-secrets.yaml
 ---
 releases:
   - name: new-api
