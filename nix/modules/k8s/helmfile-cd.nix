@@ -33,12 +33,15 @@ in
       path = with pkgs; [
         bash
         config.nix.package
+        curl
         direnv
         gitMinimal
         gnutar
+        jq
         util-linux
       ];
       environment = {
+        DISCORD_WEBHOOK_URL = impurelibs.secrets.discord-webhook-url;
         HOME = "/var/lib/helmfile-cd";
         KUBECONFIG = "/etc/kubernetes/cluster-admin.kubeconfig";
       };
