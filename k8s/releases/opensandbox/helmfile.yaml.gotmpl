@@ -12,6 +12,7 @@ releases:
     chart: ./resources
     values:
       - apiKey: {{ required "opensandbox.apiKey is required" .Values.opensandbox.apiKey | quote }}
+        sandboxPiApiKey: {{ required "newApi.sandbox-pi-api-key is required" (.Values | get "newApi.sandbox-pi-api-key" "") | quote }}
         ecrReader:
           {{- .Values.opensandbox.ecrReader | toYaml | nindent 10 }}
 {{ with env "AWS_REGION" }}
