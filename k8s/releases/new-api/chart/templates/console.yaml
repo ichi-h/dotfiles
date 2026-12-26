@@ -1,0 +1,59 @@
+{{- if .Values.setupPasswordHash }}
+{{- if not (regexMatch `^\$6\$[./A-Za-z0-9]{1,16}\$[./A-Za-z0-9]{86}$` .Values.setupPasswordHash) }}
+{{- fail "newApi.setupPasswordHash must be the output of openssl passwd -6" }}
+{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: new-api-setup
+type: Opaque
+data:
+  users: {{ printf "setup:%s\n" .Values.setupPasswordHash | b64enc | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: new-api-console
+data:
+  default.conf: |
+    {{- include "new-api.console" . | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: new-api-console
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: new-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: new-api-console
+  annotations:
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    {{- with .Values.certResolver }}
+    traefik.ingress.kubernetes.io/router.tls.certresolver: {{ . | quote }}
+    {{- end }}
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [{{ .Values.host | quote }}]
+  rules:
+    - host: {{ .Values.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: new-api-console
+                port:
+                  number: 80
+{{- end }}

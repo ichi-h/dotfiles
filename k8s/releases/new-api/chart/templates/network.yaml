@@ -5,7 +5,20 @@ metadata:
 spec:
   podSelector: {}
   policyTypes: [Ingress, Egress]
+  {{- if .Values.setupPasswordHash }}
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - {port: 8080, protocol: TCP}
+  {{- else }}
   ingress: []
+  {{- end }}
   egress:
     - to:
         - namespaceSelector:

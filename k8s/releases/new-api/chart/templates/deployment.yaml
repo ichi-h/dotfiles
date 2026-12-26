@@ -12,6 +12,10 @@ spec:
       app.kubernetes.io/name: new-api
   template:
     metadata:
+      {{- if .Values.setupPasswordHash }}
+      annotations:
+        checksum/console: {{ include "new-api.console" . | sha256sum | quote }}
+      {{- end }}
       labels:
         app.kubernetes.io/name: new-api
     spec:
@@ -40,6 +44,14 @@ spec:
               value: "127.0.0.1"
             - name: SQLITE_PATH
               value: /data/one-api.db
+            {{- if .Values.setupPasswordHash }}
+            - name: SESSION_COOKIE_SECURE
+              value: "true"
+            - name: SESSION_COOKIE_TRUSTED_URL
+              value: {{ printf "https://%s" .Values.host | quote }}
+            - name: TRUSTED_PROXIES
+              value: "127.0.0.1"
+            {{- end }}
           startupProbe:
             exec: &status
               command: [wget, -q, -T, "3", -t, "1", -O, /dev/null, http://127.0.0.1:3000/api/status]
@@ -61,6 +73,34 @@ spec:
               mountPath: /data
             - name: tmp
               mountPath: /tmp
+        {{- if .Values.setupPasswordHash }}
+        - name: console
+          image: nginx/nginx-unprivileged:1.30.9-trixie
+          command: [nginx, -g, "daemon off;"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: console-config
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+            - name: setup-auth
+              mountPath: /etc/new-api-auth
+              readOnly: true
+            - name: console-tmp
+              mountPath: /tmp
+        {{- end }}
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -68,3 +108,15 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 256Mi
+        {{- if .Values.setupPasswordHash }}
+        - name: console-config
+          configMap:
+            name: new-api-console
+        - name: setup-auth
+          secret:
+            secretName: new-api-setup
+            defaultMode: 0440
+        - name: console-tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        {{- end }}

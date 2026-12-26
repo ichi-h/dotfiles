@@ -2,9 +2,17 @@ environments:
   dev:
     values:
       - storageType: local
+        host: new-api.localhost
+        certResolver: ""
+    secrets:
+      - ../../secrets/dev-secrets.yaml
   prod:
     values:
       - storageType: ceph
+        host: new-api.home.ichi-h.com
+        certResolver: cloudflare-resolver
+    secrets:
+      - ../../secrets/prod-secrets.yaml
 ---
 releases:
   - name: new-api
@@ -14,3 +22,6 @@ releases:
     wait: true
     values:
       - storageType: {{ .Values.storageType | quote }}
+        host: {{ .Values.host | quote }}
+        certResolver: {{ .Values.certResolver | quote }}
+        setupPasswordHash: {{ .Values | get "newApi.setupPasswordHash" "" | quote }}
