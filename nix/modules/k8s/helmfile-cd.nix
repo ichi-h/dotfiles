@@ -37,7 +37,7 @@ in
         direnv
         gitMinimal
         gnutar
-        jq
+        nodejs
         util-linux
       ];
       environment = {
@@ -56,7 +56,7 @@ in
         TimeoutStartSec = "45min";
       };
       script = ''
-        exec ${pkgs.bash}/bin/bash ${./helmfile-cd.sh} ${mode} https://github.com/ichi-h/dotfiles.git
+        exec ${pkgs.bash}/bin/bash ${./helmfile-cd.sh} ${mode} https://github.com/ichi-h/dotfiles.git ${./helmfile-discord.mjs}
       '';
     };
   };

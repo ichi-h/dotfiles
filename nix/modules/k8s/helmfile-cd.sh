@@ -9,6 +9,7 @@ unset DISCORD_WEBHOOK_URL HELMFILE_CD_DISCORD_CONNECT_TIMEOUT HELMFILE_CD_DISCOR
 
 mode=${1:?expected diff or apply}
 remote=${2:?expected repository URL}
+formatter=${3:?expected Discord formatter path}
 [[ $mode == diff || $mode == apply ]] || exit 1
 export SOPS_AGE_KEY_FILE="${CREDENTIALS_DIRECTORY:?}/age-key"
 export GIT_TERMINAL_PROMPT=0
@@ -27,21 +28,7 @@ flock -n -E 75 9 || {
 notify() {
   local status=$1 diff_file=$2 output_file=${3:-/dev/null} payload curl_config
   [[ -n $discord_webhook_url ]] || return 0
-  if ! payload=$(jq -c -n \
-    --arg status "$status" \
-    --arg commit "$commit" \
-    --rawfile diff "$diff_file" \
-    --rawfile apply_output "$output_file" \
-    'def clip($max):
-      ($max / 2 | floor) as $half |
-      if length > $max then
-        .[:$half] + "\n...[truncated]...\n" + .[-$half:]
-      else . end;
-    {
-      content: ("@everyone helmfile-cd apply \($status) (\($commit))\n\nDiff:\n```diff\n\($diff | clip(500))```" +
-        (if $status == "failed" then "\n\nApply stdout/stderr:\n```text\n\($apply_output | clip(300))```" else "" end)),
-      allowed_mentions: { parse: ["everyone"] }
-    }'); then
+  if ! payload=$(node "$formatter" "$status" "$commit" "$diff_file" "$output_file" 2>/dev/null); then
     return 0
   fi
   curl_config="$work/curl-config-$status"
