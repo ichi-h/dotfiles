@@ -19,6 +19,11 @@ in
       default = "ichi";
     };
 
+    discord-webhook-url = getEnvWrapper {
+      key = "DISCORD_WEBHOOK_URL";
+      default = "";
+    };
+
     k8s-master-node-apitoken = getEnvWrapper { key = "K8S_MASTER_NODE_APITOKEN"; };
 
     hashed-user-passwd-tokiwa = getEnvWrapper { key = "HASHED_USER_PASSWD_TOKIWA"; };

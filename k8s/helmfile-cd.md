@@ -32,6 +32,40 @@ no separate copy or `AGE_KEY` export is needed.
    necessarily the revision you checked. Returning to `diff` stops future
    applies; it does not roll back deployed resources.
 
+## Discord notifications
+
+Set `DISCORD_WEBHOOK_URL` in `nix/.envrc` and rebuild yomogi with the documented
+impure NixOS command. The example file keeps an empty placeholder; do not commit
+the actual URL. An empty or unset value disables notifications without changing the
+apply diff gate, success record, or retry behavior.
+
+When configured, apply mode first runs `diff --detailed-exitcode`. Only exit
+status 2 triggers an apply-start notification, the apply itself, and a success or
+failure notification. No diff means no apply or notification, and a diff error
+never starts an apply. All three notifications mention `@everyone` and include
+the diff; failure notifications also include captured apply stdout/stderr.
+Notification delivery failures never change the apply result, success record, or
+retry behavior. Curl uses a 3-second connection timeout and a 10-second total
+timeout; internal environment overrides keep timeout tests short. The success
+record is committed before the success notification is attempted. Notification
+payloads use stdin rather than curl arguments, and the URL is read from a private
+temporary curl config removed with the working directory. The exported webhook
+variable is unset before Helmfile starts so templates and hooks do not inherit it.
+
+To stay below Discord's 2000-character limit, the diff retains at most 500
+Unicode codepoints and apply output at most 300, keeping both the beginning and
+end with a `[truncated]` marker. These budgets leave room for multibyte
+characters and message metadata.
+
+Rendered diffs and errors can contain plaintext secrets, including values from
+non-Secret manifests. Send them only to the intended private Discord channel and
+protect the webhook URL. The URL is read during impure evaluation into the
+service environment; the timer still does not read the local `.envrc` at
+runtime. This required impurelibs-to-systemd path also leaves the value in the
+generated unit in `/nix/store`. Anyone able to read that unit can recover the
+credential, so include the generated unit and Nix store in the webhook's trust
+boundary.
+
 ## Operation
 
 Only a change of mode or `k8s/` tree triggers work after success. Failed runs
