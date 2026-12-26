@@ -14,6 +14,23 @@ check() {
 }
 
 check 200 /
+# Verify the bundles referenced by the current build, not just its HTML shell.
+html=$(curl -q -fsS --noproxy '*' --max-time 15 "$origin/")
+for ext in js css; do
+  assets=$(grep -oE "(src|href)=\"/[^\"]+\.$ext\"" <<<"$html" | cut -d '"' -f 2 | sort -u) || {
+    echo "FAIL: no .$ext bundle found in /" >&2
+    exit 1
+  }
+  while read -r path; do
+    result=$(curl -q -sS --noproxy '*' --max-time 15 -o /dev/null -w '%{http_code} %{content_type}' "$origin$path")
+    case "$ext:${result%%;*}" in
+      'js:200 text/javascript'|'js:200 application/javascript'|'css:200 text/css') echo "PASS: $path ($result)" ;;
+      *) echo "FAIL: $path ($result)" >&2; exit 1 ;;
+    esac
+  done <<<"$assets"
+done
+check 403 /static/js/test.js -X POST
+check 404 /static/mj/image/test
 check 200 /sign-in
 check 200 /api/setup
 check 401 /setup

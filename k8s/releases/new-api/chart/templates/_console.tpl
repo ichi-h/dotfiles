@@ -46,6 +46,11 @@ server {
     location /api/ {
         proxy_pass http://127.0.0.1:3000/api/;
     }
+    # Rsbuild emits bundles and lazy-loaded chunks under /static/.
+    location /static/ {
+        limit_except GET { deny all; }
+        proxy_pass http://127.0.0.1:3000/static/;
+    }
     location /assets/ {
         limit_except GET { deny all; }
         proxy_pass http://127.0.0.1:3000/assets/;
