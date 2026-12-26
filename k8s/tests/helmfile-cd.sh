@@ -2,6 +2,7 @@
 set -euo pipefail
 
 script=$(realpath "$(dirname "$0")/../../nix/modules/k8s/helmfile-cd.sh")
+formatter=$(dirname "$script")/helmfile-discord.mjs
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp/home" STATE_DIRECTORY="$tmp/state" CREDENTIALS_DIRECTORY="$tmp/creds"
@@ -102,7 +103,7 @@ fi
 exit "${CURL_RESULT:-0}"
 EOF
 chmod +x "$tmp/bin/direnv" "$tmp/bin/curl"
-run() { bash "$script" "$1" "$repo"; }
+run() { bash "$script" "$1" "$repo" "$formatter"; }
 RESULT=2 run diff > "$tmp/log" 2>&1 || { cat "$tmp/log"; exit 1; }
 [[ $(<"$CALLS") == diff ]]
 grep -q 'changes detected' "$tmp/log"
@@ -137,7 +138,7 @@ RESULT_DIFF=2 run apply
 echo 'PASS: retry failures and reconcile reverts after partially failed applies'
 
 change locked
-flock "$STATE_DIRECTORY/deploy.lock" bash "$script" apply "$repo"
+flock "$STATE_DIRECTORY/deploy.lock" bash "$script" apply "$repo" "$formatter"
 [[ $(wc -l < "$CALLS") == 11 ]]
 RESULT_DIFF=2 run apply
 echo 'PASS: manual lock defers deployment'
@@ -171,7 +172,16 @@ git commit -qm remove-envrc
 : > "$CURL_ARGS"
 : > "$CURL_CONFIGS"
 export DISCORD_WEBHOOK_URL='https://discord.invalid/api/webhooks/test'
-export DIFF_OUTPUT=$'+ added "quoted" \\path\n- removed'
+noise=$(printf 'No affected releases\n%.0s' {1..80})
+export DIFF_OUTPUT="$noise
+"$'\033[33mprod, api, Deployment (apps) has changed:\033[0m\n-   replicas: 1\n+   replicas: 2'"
+prod, credentials, Secret (v1) has been added:
++ password: sensitive-output
+prod, old, Service (v1) has been removed:
+prod, config, ConfigMap (v1) changed ownership:
+Affected releases are:
+  backend (chart) UPDATED
+$noise"
 export APPLY_OUTPUT='apply succeeded output'
 export RESULT_DIFF=2 RESULT_APPLY=0
 if ! run apply > "$tmp/log" 2>&1; then
@@ -191,14 +201,20 @@ jq -s -e '
   (.[0].content | contains("started")) and
   (.[1].content | contains("succeeded")) and
   all(.[]; (.content | startswith("@everyone")) and
-           (.content | contains("+ added \"quoted\" \\path")) and
+           (.content | contains("backend UPDATED")) and
+           (.content | contains("+1 ~2 -1")) and
+           (.content | contains("~ prod ConfigMap/config (ownership)")) and
+           (.content | contains("~ prod Deployment/api (replicas)")) and
+           (.content | contains("+ prod Secret/credentials")) and
+           (.content | contains("- prod Service/old")) and
+           (.content | test("No affected|sensitive-output|\u001b") | not) and
            (.allowed_mentions.parse == ["everyone"]))
 ' "$NOTIFICATIONS" >/dev/null || {
   echo 'FAIL: success notifications do not contain the mention, allowed_mentions, and diff' >&2
   exit 1
 }
 ! grep -q sensitive-output "$tmp/log" || exit 1
-! grep -q 'added "quoted"' "$tmp/log" || exit 1
+! grep -q 'Deployment/api' "$tmp/log" || exit 1
 grep -q -- '--data-binary @-' "$CURL_ARGS" || {
   echo 'FAIL: notification payload was not sent over stdin' >&2
   exit 1
@@ -207,7 +223,7 @@ grep -q -- '--data-binary @-' "$CURL_ARGS" || {
   echo 'FAIL: webhook URL appeared in curl argv' >&2
   exit 1
 }
-! grep -F 'added "quoted"' "$CURL_ARGS" >/dev/null || {
+! grep -F 'Deployment/api' "$CURL_ARGS" >/dev/null || {
   echo 'FAIL: diff payload appeared in curl argv' >&2
   exit 1
 }
@@ -222,7 +238,7 @@ change failure
 : > "$CALLS"
 : > "$NOTIFICATIONS"
 : > "$EVENTS"
-export DIFF_OUTPUT='diff-on-failure'
+export DIFF_OUTPUT='prod, diff-on-failure, ConfigMap (v1) has changed:'
 export APPLY_OUTPUT=$'apply "stdout" \\path'
 export APPLY_ERROR_OUTPUT=$'apply stderr\nsecond line'
 export RESULT_DIFF=2 RESULT_APPLY=1
@@ -240,7 +256,7 @@ fi
 jq -s -e '
   length == 2 and
   (.[1].content | contains("failed")) and
-  (.[1].content | contains("diff-on-failure")) and
+  (.[1].content | contains("~ prod ConfigMap/diff-on-failure")) and
   (.[1].content | contains("apply \"stdout\" \\path")) and
   (.[1].content | contains("apply stderr\nsecond line"))
 ' "$NOTIFICATIONS" >/dev/null || {
@@ -315,15 +331,21 @@ run apply > "$tmp/log" 2>&1
 [[ ! -s $NOTIFICATIONS ]] || { echo 'FAIL: unset webhook invoked curl' >&2; exit 1; }
 echo 'PASS: unset webhook skips notifications and preserves conditional apply'
 
+printf 'unknown sensitive-output\n' > "$tmp/unknown"
+node "$formatter" started fixture "$tmp/unknown" | jq -e '
+  (.content | contains("Resource details unavailable")) and
+  (.content | contains("sensitive-output") | not)' >/dev/null
+echo 'PASS: unknown diff formats do not expose raw output'
+
 change truncation
 export DISCORD_WEBHOOK_URL='https://discord.invalid/api/webhooks/test'
 : > "$CALLS"
 : > "$NOTIFICATIONS"
 : > "$EVENTS"
 export DIFF_OUTPUT
-DIFF_OUTPUT=$(python3 -c 'print("😀" * 1200)')
+DIFF_OUTPUT=$(python3 -c 'for i in range(200): print(f"prod, web-{i}, Deployment (apps) has changed:")')
 export APPLY_OUTPUT
-APPLY_OUTPUT=$(python3 -c 'print("E" * 1000)')
+APPLY_OUTPUT=$(python3 -c 'print("😀" * 1000)')
 export APPLY_ERROR_OUTPUT='failure-detail'
 export RESULT_DIFF=2 RESULT_APPLY=1 CURL_RESULT=0
 if run apply > "$tmp/log" 2>&1; then exit 1; fi
@@ -336,8 +358,10 @@ for payload in payloads:
     content = payload["content"]
     utf16_length = len(content.encode("utf-16-le")) // 2
     assert utf16_length <= 2000, utf16_length
-    assert "[truncated]" in content
-    assert "Diff:" in content
+    assert "Diff: +0 ~200 -0" in content
+    shown = content.count("~ prod Deployment/web-")
+    assert 0 < shown < 200 and f"... {200 - shown} more" in content
+assert "[truncated]" in payloads[1]["content"]
 assert "Apply stdout/stderr:" in payloads[1]["content"]
 assert "failure-detail" in payloads[1]["content"]
 PY
@@ -357,7 +381,7 @@ if ! grep -q 'DISCORD_WEBHOOK_URL = impurelibs.secrets.discord-webhook-url;' "$m
   echo 'FAIL: Nix webhook environment wiring is missing' >&2
   exit 1
 fi
-for package in curl jq; do
+for package in curl nodejs; do
   grep -Eq "^[[:space:]]+$package$" "$module" || {
     echo "FAIL: helmfile-cd unit lacks $package" >&2
     exit 1

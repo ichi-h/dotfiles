@@ -43,7 +43,8 @@ When configured, apply mode first runs `diff --detailed-exitcode`. Only exit
 status 2 triggers an apply-start notification, the apply itself, and a success or
 failure notification. No diff means no apply or notification, and a diff error
 never starts an apply. All three notifications mention `@everyone` and include
-the diff; failure notifications also include captured apply stdout/stderr.
+a summary of the pre-apply diff, not a report of completed changes. Failure
+notifications also include captured apply stdout/stderr.
 Notification delivery failures never change the apply result, success record, or
 retry behavior. Curl uses a 3-second connection timeout and a 10-second total
 timeout; internal environment overrides keep timeout tests short. The success
@@ -52,13 +53,15 @@ payloads use stdin rather than curl arguments, and the URL is read from a privat
 temporary curl config removed with the working directory. The exported webhook
 variable is unset before Helmfile starts so templates and hooks do not inherit it.
 
-To stay below Discord's 2000-character limit, the diff retains at most 500
-Unicode codepoints and apply output at most 300, keeping both the beginning and
-end with a `[truncated]` marker. These budgets leave room for multibyte
-characters and message metadata.
+The Node.js formatter lists affected releases and resource headers from the
+full diff (`+` added, `~` changed, `-` removed). Parentheses show recognized
+field names from changed lines, not values or full YAML paths. Unknown formats
+show a notice instead of raw diff text. To fit Discord's 2000 UTF-16 units,
+the formatter counts omitted rows and reserves space for the first and last
+150 code points of long apply errors.
 
-Rendered diffs and errors can contain plaintext secrets, including values from
-non-Secret manifests. Send them only to the intended private Discord channel and
+Resource names can be sensitive and apply errors can contain plaintext secrets,
+including values from non-Secret manifests. Use a private Discord channel and
 protect the webhook URL. The URL is read during impure evaluation into the
 service environment; the timer still does not read the local `.envrc` at
 runtime. This required impurelibs-to-systemd path also leaves the value in the
