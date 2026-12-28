@@ -1,31 +1,32 @@
 #!/usr/bin/env python3
-"""One pi invocation per sandbox. Only the bootstrap child writes Pod events."""
+"""Run ephemeral pi jobs on the bootstrap side of the exec / Pod log boundary."""
 
 import datetime as dt
 import json
 import os
-from pathlib import Path
-import signal
+import socket
 import subprocess
 import sys
 import time
 import uuid
 
-STATE = Path('/workspace/.attempt')
-WORK = Path('/workspace/repo')
-STORE = Path('/mnt/agent-sessions')
+MAX_LINE = 1024 * 1024
+SOCKET = '.pi-attempt.sock'
 TOOLS = ('bash', 'read', 'write', 'edit', 'grep', 'find', 'ls', 'subagent')
 
 
-def identity():
-    return {key: str(uuid.UUID(os.environ[var])) for key, var in (
-        ('task_id', 'TASK_ID'), ('session_id', 'SESSION_ID'),
-        ('attempt_id', 'ATTEMPT_ID'), ('sandbox_id', 'OPENSANDBOX_ID'))}
+def identifier(value):
+    parsed = uuid.UUID(value)
+    if parsed.version != 4 or str(parsed) != value:
+        raise ValueError('expected canonical UUIDv4')
+    return value
 
 
 def emit(ids, event, **fields):
-    print(json.dumps({**ids, 'timestamp': dt.datetime.now(dt.timezone.utc).isoformat(),
-                      'agent_type': 'pi', 'event_type': event, **fields}), flush=True)
+    record = {**ids, 'timestamp': dt.datetime.now(dt.timezone.utc).isoformat(),
+              'agent_type': 'pi', 'event_type': event, **fields}
+    print('pi-event-v1', json.dumps(record), flush=True)
+
 
 
 def count(value):
@@ -59,134 +60,88 @@ def observe(ids, event):
                     fields[name] = usage[key]
         success = msg.get('stopReason') in ('stop', 'toolUse')
         emit(ids, kind, success=success, **fields)
-        return success
+        return msg.get('stopReason') == 'stop'  # toolUse needs another turn.
 
 
-def header_matches(header, session):
-    return (isinstance(header, dict) and header.get('type') == 'session'
-            and header.get('id') == session and header.get('cwd') == str(WORK))
+def invalid_number(_):
+    raise ValueError('invalid JSON number')
 
 
-def native_file(directory, session):
-    # pi accepts prefixes and can create a missing --session file. Never let
-    # it resolve a resume request, repair an empty file, or skip a torn tail.
-    files = list(directory.glob(f'*_{session}.jsonl'))
-    if len(files) != 1 or files[0].is_symlink() or not files[0].is_file():
-        raise ValueError('missing or ambiguous session')
-    # Only accept pi's v3 append-only tree. A user entry may already be
-    # durable even if disposal interrupted the first assistant response.
-    has_user = {None: False}
-    leaf = None
-    with files[0].open() as stream:
-        header = json.loads(stream.readline())
-        if not header_matches(header, session) or header.get('version') != 3:
-            raise ValueError('session mismatch')
-        for line in stream:
-            entry = json.loads(line)
-            if not line.endswith('\n') or not isinstance(entry, dict) or entry.get('type') == 'session':
-                raise ValueError('invalid entry')
-            leaf, parent = entry['id'], entry['parentId']
-            if not isinstance(leaf, str) or not leaf or leaf in has_user or parent not in has_user:
-                raise ValueError('invalid session tree')
-            user = entry['type'] == 'message' and entry['message']['role'] == 'user'
-            has_user[leaf] = has_user[parent] or user
-    if not has_user[leaf]:
-        raise ValueError('no conversation on active branch')
-    return files[0]
+def records(stream):
+    while raw := stream.readline(MAX_LINE):
+        if not raw.endswith(b'\n'):
+            # Drain the entire oversized line, never parse its tail as an event.
+            while raw and not raw.endswith(b'\n'):
+                raw = stream.readline(MAX_LINE)
+            continue
+        try:
+            event = json.loads(raw.decode('utf-8'), parse_constant=invalid_number)
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(event, dict):
+            yield event
 
 
-def exit_code(code):
-    return code if code >= 0 else 128 - code
-
-
-def run_pi(ids, mode, model):
-    directory = STORE / 'pi'
+def run_pi(ids, model, prompt):
     session = ids['session_id']
-    args = ['pi', '-p', '--mode', 'json', '--session-dir', str(directory), '--model', model]
-    if directory.is_symlink():
-        raise ValueError('invalid directory')
-    if mode == 'resume':
-        args += ['--session', str(native_file(directory, session))]
-    elif mode in ('new', 'init-empty'):
-        directory.mkdir(mode=0o700, exist_ok=mode == 'init-empty')
-        if any(directory.iterdir()):
-            raise ValueError('refusing to initialize over existing data')
-        args += ['--session-id', session]
-    else:
-        raise ValueError('invalid mode')
-
-    seen_header = False
+    args = ['pi', '-p', '--mode', 'json', '--no-session', '--session-id', session, '--model', model]
     assistant_ok = False
-    with (STATE / 'prompt').open('rb') as prompt, subprocess.Popen(
-            args, cwd=WORK, stdin=prompt, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
-        for raw in proc.stdout:
-            try:
-                event = json.loads(raw)
-            except (ValueError, RecursionError):
-                continue
-            if not isinstance(event, dict):
-                continue
-            if event.get('type') == 'session':
-                if seen_header or not header_matches(event, session):
-                    proc.terminate()
-                    return exit_code(proc.wait()), False
-                seen_header = True
-            elif seen_header:
-                success = observe(ids, event)
-                if success is not None:
-                    assistant_ok = success
-        code = exit_code(proc.wait())
-    if code or not seen_header:
-        return code, False
-    try:
-        native_file(directory, session)
-    except (OSError, ValueError, KeyError, TypeError, RecursionError):
-        return code, False
-    # JSON mode can exit 0 even when the model returned an error.
-    return code, assistant_ok
+    with subprocess.Popen(args, stdin=prompt, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
+        for event in records(proc.stdout):
+            success = observe(ids, event)
+            if success is not None:
+                assistant_ok = success
+        code = proc.wait()
+    # JSON mode may exit zero even when the model failed.
+    return (code if code >= 0 else 128 - code), code == 0 and assistant_ok
 
 
-def attempt(ids, mode, repo, commit, model):
+def attempt(ids, model, prompt):
     start = time.monotonic()
     emit(ids, 'attempt_start')
-    code, success = 65, False
     try:
-        for command in (['git', 'clone', '--no-checkout', f'https://github.com/{repo}.git', str(WORK)],
-                        ['git', '-C', str(WORK), 'checkout', '--detach', commit]):
-            result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            if result.returncode:
-                code = exit_code(result.returncode)
-                break
-        else:
-            code, success = run_pi(ids, mode, model)
-    except (OSError, ValueError, KeyError, TypeError, RecursionError):
-        pass  # Exceptions may contain native session data or credentials.
+        code, success = run_pi(ids, model, prompt)
+    except OSError:
+        code, success = 127, False
     emit(ids, 'attempt_end', duration_ms=int(1000 * (time.monotonic() - start)),
          success=success, exit_code=code)
     return code
 
 
+def serve(sock, model):
+    sandbox = identifier(os.environ['OPENSANDBOX_ID'])
+    task = identifier(os.environ.get('TASK_ID', str(uuid.uuid4())))
+    session = identifier(os.environ.get('SESSION_ID', str(uuid.uuid4())))
+    sock.bind(SOCKET)
+    sock.listen()
+    while True:
+        conn, _ = sock.accept()
+        with conn:
+            ids = dict(task_id=task, session_id=session, sandbox_id=sandbox, attempt_id=str(uuid.uuid4()))
+            code = attempt(ids, model, conn)
+            try:
+                # If pi exited early, closing with unread input can reset
+                # the connection and mask its real status on the exec side.
+                conn.settimeout(5)
+                while conn.recv(65536):
+                    pass
+                conn.sendall(bytes([code]))
+            except OSError:
+                pass  # The exec client can disconnect before pi finishes.
+
+
 def main(args):
     os.umask(0o077)
-    if args in (['submit'], ['wait']):
-        # MCP uploads input first. Atomically publish once; never log the prompt.
+    with socket.socket(socket.AF_UNIX) as sock:
+        if len(args) == 2 and args[0] == 'serve' and args[1] and not args[1].startswith('-'):
+            serve(sock, args[1])
         if args == ['submit']:
-            os.link(STATE / 'input', STATE / 'prompt')
-        while not (STATE / 'exit').exists():
-            time.sleep(0.25)
-        return int((STATE / 'exit').read_text())
-
-    if len(args) != 4 or args[0] not in ('new', 'resume', 'init-empty') or not STORE.is_mount():
-        return 64
-    ids = identity()
-    STATE.mkdir(mode=0o700)
-    while not (STATE / 'prompt').exists():
-        time.sleep(0.25)
-    code = attempt(ids, *args)
-    (STATE / 'pending').write_text(str(code))
-    (STATE / 'pending').rename(STATE / 'exit')
-    signal.pause()  # keep execd available for inspection until disposal/expiry
-    return code
+            sock.connect(SOCKET)
+            while chunk := sys.stdin.buffer.read(65536):
+                sock.sendall(chunk)
+            sock.shutdown(socket.SHUT_WR)
+            return sock.recv(1)[0]
+    return 64
 
 
 if __name__ == '__main__':

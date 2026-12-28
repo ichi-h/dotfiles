@@ -18,7 +18,7 @@ spec:
     limits.cpu: "14"
     limits.memory: 24Gi
     limits.ephemeral-storage: 600Gi
-    persistentvolumeclaims: {{ if .Values.sessionTaskId }}"1"{{ else }}"0"{{ end }}
+    persistentvolumeclaims: "0"
     count/batchsandboxes.sandbox.opensandbox.io: "16"
 ---
 apiVersion: v1
