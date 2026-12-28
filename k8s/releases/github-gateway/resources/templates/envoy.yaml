@@ -1,3 +1,8 @@
+{{- $github := list "github.com" "api.github.com" -}}
+{{- $packages := keys .Values.packageHosts | sortAlpha -}}
+{{- $git := dict "name" "https" "cluster" "local-tls" "port" 8443 "hosts" $github -}}
+{{- $deps := dict "name" "packages" "cluster" "local-packages" "port" 8444 "hosts" $packages -}}
+{{- $listeners := list $git $deps -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -24,25 +29,31 @@ data:
                     route_config:
                       name: connect
                       virtual_hosts:
-                        - name: github-connect
-                          domains: ["github.com:443", "api.github.com:443"]
+                        {{- range $listener := $listeners }}
+                        - name: {{ $listener.name }}-connect
+                          domains:
+                            {{- range $host := $listener.hosts }}
+                            - "{{ $host }}:443"
+                            {{- end }}
                           routes:
                             - match:
                                 connect_matcher: {}
                               route:
-                                cluster: local-tls
+                                cluster: {{ $listener.cluster }}
                                 timeout: 0s
                                 upgrade_configs:
                                   - upgrade_type: CONNECT
                                     connect_config: {}
+                        {{- end }}
                     http_filters:
                       - name: envoy.filters.http.router
                         typed_config:
                           "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
         # Never dial the client-provided authority. Terminate TLS locally.
-        - name: https
+        {{- range $listener := $listeners }}
+        - name: {{ $listener.name }}
           address:
-            socket_address: { address: 127.0.0.1, port_value: 8443 }
+            socket_address: { address: 127.0.0.1, port_value: {{ $listener.port }} }
           filter_chains:
             - transport_socket:
                 name: envoy.transport_sockets.tls
@@ -57,12 +68,41 @@ data:
                 - name: envoy.filters.network.http_connection_manager
                   typed_config:
                     "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
-                    stat_prefix: github
+                    stat_prefix: {{ if eq $listener.name "packages" }}packages{{ else }}github{{ end }}
                     use_remote_address: true
                     normalize_path: true
-                    path_with_escaped_slashes_action: REJECT_REQUEST
                     common_http_protocol_options:
                       headers_with_underscores_action: REJECT_REQUEST
+                    {{- if eq $listener.name "packages" }}
+                    # Preserve escaped slashes for scoped npm names. No credential RDS here.
+                    path_with_escaped_slashes_action: KEEP_UNCHANGED
+                    route_config:
+                      name: packages
+                      virtual_hosts:
+                        {{- range $host, $prefix := $.Values.packageHosts }}
+                        - name: {{ $host | quote }}
+                          domains: ["{{ $host }}", "{{ $host }}:443"]
+                          request_headers_to_remove:
+                            - authorization
+                            - proxy-authorization
+                            - cookie
+                            - x-http-method-override
+                            - x-method-override
+                            - x-http-method
+                          routes:
+                            - match:
+                                prefix: {{ $prefix | quote }}
+                                headers:
+                                  - name: ":method"
+                                    string_match:
+                                      safe_regex: { regex: "GET|HEAD" }
+                              route:
+                                cluster: {{ $host | quote }}
+                                host_rewrite_literal: {{ $host | quote }}
+                                timeout: 0s
+                        {{- end }}
+                    {{- else }}
+                    path_with_escaped_slashes_action: REJECT_REQUEST
                     rds:
                       route_config_name: github
                       config_source:
@@ -71,22 +111,26 @@ data:
                         path_config_source:
                           path: /routes/routes.yaml
                           watched_directory: { path: /routes }
+                    {{- end }}
                     http_filters:
                       - name: envoy.filters.http.router
                         typed_config:
                           "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+        {{- end }}
       clusters:
-        - name: local-tls
+        {{- range $listener := $listeners }}
+        - name: {{ $listener.cluster }}
           type: STATIC
           connect_timeout: 2s
           load_assignment:
-            cluster_name: local-tls
+            cluster_name: {{ $listener.cluster }}
             endpoints:
               - lb_endpoints:
                   - endpoint:
                       address:
-                        socket_address: { address: 127.0.0.1, port_value: 8443 }
-        {{- range $host := list "github.com" "api.github.com" }}
+                        socket_address: { address: 127.0.0.1, port_value: {{ $listener.port }} }
+        {{- end }}
+        {{- range $host := concat $github $packages }}
         - name: {{ $host }}
           type: STRICT_DNS
           dns_lookup_family: V4_ONLY

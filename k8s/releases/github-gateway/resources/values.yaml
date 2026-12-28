@@ -1,0 +1,15 @@
+# Exact DNS names only. Include these and both GitHub hosts in the gateway leaf SANs.
+packageHosts:
+  # Nix flakes and substitutes
+  cache.nixos.org: /
+  channels.nixos.org: /
+  codeload.github.com: /
+  # npm
+  registry.npmjs.org: /
+  # Go modules and signed redirects (never allow arbitrary GCS buckets)
+  proxy.golang.org: /
+  sum.golang.org: /
+  storage.googleapis.com: /proxy-golang-org-prod/
+  # PyPI
+  pypi.org: /
+  files.pythonhosted.org: /

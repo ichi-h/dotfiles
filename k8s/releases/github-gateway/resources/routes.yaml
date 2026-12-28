@@ -9,6 +9,18 @@ resources:
         routes:
           - match:
               safe_regex:
+                regex: '/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/archive/.+[.]tar[.]gz'
+              headers:
+                - name: ":method"
+                  string_match:
+                    safe_regex: { regex: "GET|HEAD" }
+            request_headers_to_remove: [authorization, proxy-authorization, cookie]
+            route:
+              cluster: github.com
+              host_rewrite_literal: github.com
+              timeout: 60s
+          - match:
+              safe_regex:
                 regex: "/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/\
                   (info/refs|git-upload-pack|git-receive-pack)"
               headers:
