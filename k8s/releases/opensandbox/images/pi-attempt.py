@@ -73,18 +73,25 @@ def native_file(directory, session):
     files = list(directory.glob(f'*_{session}.jsonl'))
     if len(files) != 1 or files[0].is_symlink() or not files[0].is_file():
         raise ValueError('missing or ambiguous session')
-    roles = set()
+    # Only accept pi's v3 append-only tree. A user entry may already be
+    # durable even if disposal interrupted the first assistant response.
+    has_user = {None: False}
+    leaf = None
     with files[0].open() as stream:
-        if not header_matches(json.loads(stream.readline()), session):
+        header = json.loads(stream.readline())
+        if not header_matches(header, session) or header.get('version') != 3:
             raise ValueError('session mismatch')
         for line in stream:
             entry = json.loads(line)
             if not line.endswith('\n') or not isinstance(entry, dict) or entry.get('type') == 'session':
                 raise ValueError('invalid entry')
-            if entry.get('type') == 'message':
-                roles.add(entry['message']['role'])
-    if not {'user', 'assistant'} <= roles:
-        raise ValueError('no conversation')
+            leaf, parent = entry['id'], entry['parentId']
+            if not isinstance(leaf, str) or not leaf or leaf in has_user or parent not in has_user:
+                raise ValueError('invalid session tree')
+            user = entry['type'] == 'message' and entry['message']['role'] == 'user'
+            has_user[leaf] = has_user[parent] or user
+    if not has_user[leaf]:
+        raise ValueError('no conversation on active branch')
     return files[0]
 
 
@@ -96,13 +103,17 @@ def run_pi(ids, mode, model):
     directory = STORE / 'pi'
     session = ids['session_id']
     args = ['pi', '-p', '--mode', 'json', '--session-dir', str(directory), '--model', model]
-    if mode == 'new':
-        directory.mkdir(mode=0o700)  # refuse reuse even after a failed attempt
+    if directory.is_symlink():
+        raise ValueError('invalid directory')
+    if mode == 'resume':
+        args += ['--session', str(native_file(directory, session))]
+    elif mode in ('new', 'init-empty'):
+        directory.mkdir(mode=0o700, exist_ok=mode == 'init-empty')
+        if any(directory.iterdir()):
+            raise ValueError('refusing to initialize over existing data')
         args += ['--session-id', session]
     else:
-        if mode != 'resume' or directory.is_symlink():
-            raise ValueError('invalid resume')
-        args += ['--session', str(native_file(directory, session))]
+        raise ValueError('invalid mode')
 
     seen_header = False
     assistant_ok = False
@@ -118,18 +129,19 @@ def run_pi(ids, mode, model):
             if event.get('type') == 'session':
                 if seen_header or not header_matches(event, session):
                     proc.terminate()
-                    return 65, False
+                    return exit_code(proc.wait()), False
                 seen_header = True
             elif seen_header:
                 success = observe(ids, event)
                 if success is not None:
                     assistant_ok = success
         code = exit_code(proc.wait())
-    if code:
+    if code or not seen_header:
         return code, False
-    if not seen_header:
-        return 65, False
-    native_file(directory, session)
+    try:
+        native_file(directory, session)
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        return code, False
     # JSON mode can exit 0 even when the model returned an error.
     return code, assistant_ok
 
@@ -147,7 +159,7 @@ def attempt(ids, mode, repo, commit, model):
                 break
         else:
             code, success = run_pi(ids, mode, model)
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
         pass  # Exceptions may contain native session data or credentials.
     emit(ids, 'attempt_end', duration_ms=int(1000 * (time.monotonic() - start)),
          success=success, exit_code=code)
@@ -164,7 +176,7 @@ def main(args):
             time.sleep(0.25)
         return int((STATE / 'exit').read_text())
 
-    if len(args) != 4 or args[0] not in ('new', 'resume') or not STORE.is_mount():
+    if len(args) != 4 or args[0] not in ('new', 'resume', 'init-empty') or not STORE.is_mount():
         return 64
     ids = identity()
     STATE.mkdir(mode=0o700)

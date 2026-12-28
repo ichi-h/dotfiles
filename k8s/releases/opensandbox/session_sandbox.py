@@ -58,13 +58,22 @@ def reserve(task, repo, session, previous, sandbox):
     # Optimistic lock: two launchers using the same predecessor cannot both win.
     # Never roll back on ambiguous create failures; reconcile the printed ID first.
     patch = {'metadata': {'resourceVersion': meta['resourceVersion'], 'annotations': {
-        WRITER: sandbox, SESSION: session, REPO: repo,
+        WRITER: 'pending:' + sandbox, SESSION: session, REPO: repo,
     }}}
     kubectl('patch', 'pvc', name, '--type=merge', '-p', json.dumps(patch))
     return name
 
 
-def workload(claim, ids, repo, commit, model, resume):
+def confirm(name, sandbox):
+    # A pending writer is never a valid predecessor, even if its CR is not yet
+    # visible. Only release this fence after positive acknowledgement of create.
+    path = '/metadata/annotations/opensandbox.io~1session-writer'
+    patch = [{'op': 'test', 'path': path, 'value': 'pending:' + sandbox},
+             {'op': 'replace', 'path': path, 'value': sandbox}]
+    kubectl('patch', 'pvc', name, '--type=json', '-p', json.dumps(patch))
+
+
+def workload(claim, ids, repo, commit, model, mode):
     # Mirror the pinned provider_common.py and base-values.yaml.gotmpl. The
     # lifecycle server looks up dedicated BatchSandboxes by name and id label.
     sandbox = ids['sandbox_id']
@@ -85,14 +94,17 @@ def workload(claim, ids, repo, commit, model, resume):
         'initContainers': [{
             'name': 'execd-installer', 'image': 'opensandbox/execd:release-1.3.1',
             'command': ['/bin/sh', '-ec', 'cp ./execd ./bootstrap.sh /opt/opensandbox/ && '
-                        'chmod +x /opt/opensandbox/execd /opt/opensandbox/bootstrap.sh'],
+                        'chmod +x /opt/opensandbox/execd /opt/opensandbox/bootstrap.sh && '
+                        'cp /usr/local/bin/bwrap /usr/local/libexec/opensandbox-session-gate '
+                        '/usr/local/libexec/opensandbox-launcher /opt/opensandbox/ && '
+                        'chmod 0555 /opt/opensandbox/bwrap /opt/opensandbox/opensandbox-*'],
             'volumeMounts': [binary],
         }],
         'containers': [{
             'name': 'sandbox', 'image': PI, 'imagePullPolicy': 'Always',
             'command': ['/opt/opensandbox/bootstrap.sh', '/bin/bash', '-c',
                         'exec /usr/local/bin/pi-attempt "$@"', 'pi-attempt',
-                        'resume' if resume else 'new', repo, commit, model],
+                        mode, repo, commit, model],
             'env': [{'name': k, 'value': v} for k, v in env.items()],
             'resources': {'limits': {'cpu': '2', 'memory': '4Gi'}},
             'volumeMounts': [binary, {'name': 'github-gateway-ca', 'mountPath': '/etc/github-gateway',
@@ -114,7 +126,9 @@ def main():
     parser.add_argument('repository', help='GitHub owner/repo')
     parser.add_argument('commit', help='pushed full Git SHA')
     parser.add_argument('model', help='new-api-gpt/ID or new-api-openrouter/ID')
-    parser.add_argument('--resume', type=uuid4, nargs=2, metavar=('SESSION_ID', 'PREVIOUS_SANDBOX_ID'))
+    handoff = parser.add_mutually_exclusive_group()
+    for option in ('--resume', '--init-empty'):
+        handoff.add_argument(option, type=uuid4, nargs=2, metavar=('SESSION_ID', 'PREVIOUS_SANDBOX_ID'))
     args = parser.parse_args()
     if not re.fullmatch(r'[\w-]+/[\w-][\w.-]*', args.repository, re.ASCII):
         parser.error('invalid repository')
@@ -122,13 +136,15 @@ def main():
         parser.error('invalid commit')
     if not re.fullmatch(r'new-api-(gpt|openrouter)/[\w./:-]+', args.model, re.ASCII):
         parser.error('invalid model')
-    session, previous = args.resume or (str(uuid.uuid4()), None)
+    mode = 'resume' if args.resume else 'init-empty' if args.init_empty else 'new'
+    session, previous = args.resume or args.init_empty or (str(uuid.uuid4()), None)
     ids = dict(task_id=args.task, session_id=session, sandbox_id=str(uuid.uuid4()),
                attempt_id=str(uuid.uuid4()))
     print(json.dumps(ids), flush=True)
     claim = reserve(args.task, args.repository, session, previous, ids['sandbox_id'])
-    manifest = workload(claim, ids, args.repository, args.commit, args.model, bool(args.resume))
+    manifest = workload(claim, ids, args.repository, args.commit, args.model, mode)
     kubectl('create', '-f', '-', body=manifest)
+    confirm(claim, ids['sandbox_id'])
 
 
 if __name__ == '__main__':

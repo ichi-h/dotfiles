@@ -55,7 +55,7 @@ class ProvisionTest(unittest.TestCase):
         name = self.reserve()
         self.assertEqual(name, 'agent-sessions-' + self.task)
         self.assertEqual(self.writes[0]['metadata']['resourceVersion'], '42')
-        manifest = provision.workload(name, identities(), 'owner/repo', 'a' * 40, 'new-api-gpt/demo', True)
+        manifest = provision.workload(name, identities(), 'owner/repo', 'a' * 40, 'new-api-gpt/demo', 'resume')
         pod = manifest['spec']['template']['spec']
         self.assertFalse(pod['automountServiceAccountToken'])
         self.assertFalse(any('hostPath' in v for v in pod['volumes']))
@@ -63,6 +63,19 @@ class ProvisionTest(unittest.TestCase):
                          [{'claimName': name}])
         self.assertNotIn('sessions', [m['name'] for m in pod['initContainers'][0]['volumeMounts']])
         self.assertEqual(pod['containers'][0]['volumeMounts'][-1]['mountPath'], '/mnt/agent-sessions')
+
+    def test_pending_cannot_be_overtaken(self):
+        name = self.reserve()
+        self.annotations.update(self.writes[-1]['metadata']['annotations'])
+        pending = self.annotations[provision.WRITER]
+        self.assertTrue(pending.startswith('pending:'))
+        self.previous = pending.removeprefix('pending:')
+        with self.assertRaises(SystemExit):
+            self.reserve()
+        provision.confirm(name, self.previous)
+        self.assertEqual([op['op'] for op in self.writes[-1]], ['test', 'replace'])
+        self.assertEqual(self.writes[-1][0]['value'], pending)
+        self.assertEqual(self.writes[-1][1]['value'], self.previous)
 
     def test_binding(self):
         for args in [(fresh(), self.session, self.previous), (self.task, fresh(), self.previous),
@@ -110,6 +123,36 @@ class AttemptTest(unittest.TestCase):
                     runner.run_pi(self.ids, 'resume', 'fixture/test')
             popen.assert_not_called()
 
+    def test_interrupted_history(self):
+        sid = self.ids['session_id']
+        directory = runner.STORE / 'pi'
+        directory.mkdir()
+        path = directory / f'test_{sid}.jsonl'
+        header = dict(type='session', version=3, cwd=str(runner.WORK), id=sid)
+        user = dict(type='message', id='a', parentId=None, message={'role': 'user'})
+        data = json.dumps(header) + '\n' + json.dumps(user) + '\n'
+        path.write_text(data)
+        self.assertEqual(runner.native_file(directory, sid), path)
+        for entry in [user, dict(user, id='b', parentId='b'), dict(user, id='b', parentId='c'),
+                      dict(user, id='b', message={'role': 'assistant'})]:
+            path.write_text(data + json.dumps(entry) + '\n')
+            with self.assertRaises(ValueError):
+                runner.native_file(directory, sid)
+        path.write_text(data + '{')
+        with self.assertRaises(ValueError):
+            runner.run_pi(self.ids, 'init-empty', 'fixture/test')
+        with self.assertRaises(ValueError):
+            runner.run_pi(self.ids, 'resume', 'fixture/test')
+        self.assertEqual(path.read_text(), data + '{')
+
+    def test_zero_without_session_is_not_success(self):
+        runner.WORK.mkdir()
+        pi = self.root / 'pi'
+        pi.write_text('#!/bin/sh\nexit 0\n')
+        pi.chmod(0o700)
+        self.assertEqual(runner.run_pi(self.ids, 'new', 'fixture/test'), (0, False))
+        self.assertEqual(runner.run_pi(self.ids, 'init-empty', 'fixture/test'), (0, False))
+
     def test_failure_and_redaction(self):
         runner.WORK.mkdir()
         header = {'type': 'session', 'id': self.ids['session_id'], 'cwd': str(runner.WORK)}
@@ -147,6 +190,16 @@ exit 37
         from threading import Thread
 
         history = []
+        children = []
+        popen = subprocess.Popen
+
+        def record_child(argv, **kwargs):
+            child = popen(argv, **kwargs)
+            if argv[0] == 'pi':
+                children.append(child)
+            return child
+
+        self.enterContext(patch.object(subprocess, 'Popen', record_child))
 
         class Fixture(BaseHTTPRequestHandler):
             def log_message(self, *args):
@@ -154,6 +207,11 @@ exit 37
 
             def do_POST(self):
                 history.append(json.loads(self.rfile.read(int(self.headers['Content-Length'])))['messages'])
+                if len(history) == 2:
+                    # Simulate abrupt worker loss after pi persisted the tool
+                    # result, before the provider replies. Only kill our child.
+                    children[0].kill()
+                    return
                 delta = {'role': 'assistant', 'content': 'SECRET_reply'}
                 stop = 'stop'
                 if len(history) == 1:
@@ -199,9 +257,11 @@ exit 37
                 code = runner.attempt(self.ids, mode, 'owner/repo', commit, 'fixture/test')
             self.assertNotIn('SECRET', log.getvalue())
             events = list(map(json.loads, log.getvalue().splitlines()))
-            self.assertEqual(code, 0, events[-1])
-            self.assertTrue(events[-1]['success'])
+            self.assertEqual(code, 137 if mode == 'new' else 0, events[-1])
+            self.assertEqual(events[-1]['success'], mode == 'resume')
             logs.extend(events)
+        self.assertEqual(len(children), 2)
+        self.assertEqual(len(history), 3)
         self.assertIn('SECRET_prompt', json.dumps(history[-1]))
         self.assertIn('SECRET_tool_result', json.dumps(history[-1]))
         self.assertEqual(history[-1][-1]['content'], [{'type': 'text', 'text': 'continue'}])
