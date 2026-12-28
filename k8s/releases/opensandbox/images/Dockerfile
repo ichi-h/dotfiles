@@ -65,6 +65,7 @@ COPY hermes.gitconfig /etc/gitconfig
 
 FROM common AS pi
 COPY pi.gitconfig /etc/gitconfig
+COPY --chmod=755 pi-attempt.py /usr/local/bin/pi-attempt
 
 USER root
 RUN npm install --global --no-audit --no-fund --cache /tmp/npm-cache @earendil-works/pi-coding-agent \

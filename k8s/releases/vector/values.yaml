@@ -26,10 +26,43 @@ customConfig:
       include_paths_glob_patterns:
         - /var/log/containers/*.log
         - /var/log/pods/*/*/*.log
+  transforms:
+    session_events:
+      type: remap
+      inputs: ["kubernetes_logs"]
+      drop_on_abort: true
+      drop_on_error: true
+      source: |
+        # Match the CRI path even if the Pod is gone before metadata enrichment.
+        path = string(.file) ?? ""
+        pod = string(.kubernetes.pod_name) ?? ""
+        if starts_with(path, "/var/log/pods/opensandbox_pi-attempt-") ||
+           match(path, r'^/var/log/containers/pi-attempt-[^_]+_opensandbox_') ||
+           (.kubernetes.pod_namespace == "opensandbox" && starts_with(pod, "pi-attempt-")) {
+          e = object!(parse_json!(.message))
+          if e.agent_type != "pi" || !includes(["attempt_start", "attempt_end", "agent_start", "agent_end",
+            "turn_start", "turn_end", "message_end", "tool_execution_start", "tool_execution_end"], e.event_type) { abort }
+          uuid = r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+          if !match(string!(e.task_id), uuid) || !match(string!(e.session_id), uuid) ||
+             !match(string!(e.attempt_id), uuid) || !match(string!(e.sandbox_id), uuid) { abort }
+          . = {"timestamp": .timestamp, "event_time": parse_timestamp!(e.timestamp, format: "%+"),
+               "agent_type": "pi", "event_type": e.event_type, "task_id": e.task_id,
+               "session_id": e.session_id, "attempt_id": e.attempt_id, "sandbox_id": e.sandbox_id}
+          if includes(["bash", "read", "write", "edit", "grep", "find", "ls", "subagent"], e.tool_name) {
+            .tool_name = e.tool_name
+          }
+          if is_boolean(e.success) { .success = e.success }
+          if is_integer(e.duration_ms) { .duration_ms = e.duration_ms }
+          if is_integer(e.exit_code) { .exit_code = e.exit_code }
+          if is_integer(e.input_tokens) { .input_tokens = e.input_tokens }
+          if is_integer(e.output_tokens) { .output_tokens = e.output_tokens }
+          if is_integer(e.cache_read_tokens) { .cache_read_tokens = e.cache_read_tokens }
+          if is_integer(e.cache_write_tokens) { .cache_write_tokens = e.cache_write_tokens }
+        }
   sinks:
     loki_logs:
       type: loki
-      inputs: ["kubernetes_logs"]
+      inputs: ["session_events"]
       encoding:
         codec: json
       endpoint: http://loki-gateway.default.svc.cluster.local

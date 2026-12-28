@@ -2,3 +2,5 @@ ecrReader:
   region: ap-northeast-1
   awsAccessKeyId: ""
   awsSecretAccessKey: ""
+# Opt in to one retained, task-bound claim. Never reuse a task ID.
+sessionTaskId: ""
