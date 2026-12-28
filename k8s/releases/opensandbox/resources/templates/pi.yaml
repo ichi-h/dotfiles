@@ -5,7 +5,8 @@ metadata:
   namespace: opensandbox
 type: Opaque
 data:
-  api-key: {{ required "Missing sandboxPiApiKey" .Values.sandboxPiApiKey | b64enc | quote }}
+  gpt-api-key: {{ required "Missing sandboxPiGptApiKey" .Values.sandboxPiGptApiKey | b64enc | quote }}
+  openrouter-api-key: {{ required "Missing sandboxPiOpenrouterApiKey" .Values.sandboxPiOpenrouterApiKey | b64enc | quote }}
 ---
 # BatchSandbox puts the sandbox container first. Check the actual image, not
 # caller-supplied metadata, and overwrite the network label even for base Pods.
@@ -46,14 +47,24 @@ spec:
           !variables.isPi ? [] : [JSONPatch{
             op: 'add', path: '/spec/containers/0/env',
             value: (has(object.spec.containers[0].env) ? object.spec.containers[0].env : [])
-              .filter(e, e.name != 'NEW_API_KEY') + [Object.spec.containers.env{
-                name: 'NEW_API_KEY',
-                valueFrom: Object.spec.containers.env.valueFrom{
-                  secretKeyRef: Object.spec.containers.env.valueFrom.secretKeyRef{
-                    name: 'sandbox-pi', key: 'api-key'
+              .filter(e, e.name != 'NEW_API_GPT_KEY' && e.name != 'NEW_API_OPENROUTER_KEY') + [
+                Object.spec.containers.env{
+                  name: 'NEW_API_GPT_KEY',
+                  valueFrom: Object.spec.containers.env.valueFrom{
+                    secretKeyRef: Object.spec.containers.env.valueFrom.secretKeyRef{
+                      name: 'sandbox-pi', key: 'gpt-api-key'
+                    }
+                  }
+                },
+                Object.spec.containers.env{
+                  name: 'NEW_API_OPENROUTER_KEY',
+                  valueFrom: Object.spec.containers.env.valueFrom{
+                    secretKeyRef: Object.spec.containers.env.valueFrom.secretKeyRef{
+                      name: 'sandbox-pi', key: 'openrouter-api-key'
+                    }
                   }
                 }
-              }]
+              ]
           }]
 ---
 apiVersion: admissionregistration.k8s.io/v1

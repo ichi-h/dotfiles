@@ -1,16 +1,21 @@
 // Cluster-local DNS resolves to the New API instance in this environment.
 const baseUrl = 'http://new-api-console.new-api.svc/v1';
 
-async function discover({ signal } = {}) {
+const providers = [
+  { id: 'new-api-gpt', name: 'New API (GPT)', keyName: 'NEW_API_GPT_KEY' },
+  { id: 'new-api-openrouter', name: 'New API (OpenRouter)', keyName: 'NEW_API_OPENROUTER_KEY' },
+];
+
+async function discover(name, key, { signal } = {}) {
   const timeout = AbortSignal.timeout(5000);
   const response = await fetch(`${baseUrl}/models`, {
-    headers: { Authorization: `Bearer ${process.env.NEW_API_KEY}` },
+    headers: { Authorization: `Bearer ${key}` },
     redirect: 'error',
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   });
-  if (!response.ok) throw new Error(`New API: HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
   const { data } = await response.json();
-  if (!Array.isArray(data)) throw new Error('New API: invalid model catalog');
+  if (!Array.isArray(data)) throw new Error(`${name}: invalid model catalog`);
 
   const models = [];
   for (const { id, supported_endpoint_types: endpoints } of data) {
@@ -30,11 +35,14 @@ async function discover({ signal } = {}) {
 }
 
 export default async function register(pi) {
-  if (!process.env.NEW_API_KEY) return;
-  pi.registerProvider('new-api', {
-    name: 'New API', baseUrl, apiKey: '$NEW_API_KEY',
-    // Print/RPC sessions need models before the interactive refresh runs.
-    models: await discover(),
-    refreshModels: discover,
-  });
+  for (const provider of providers) {
+    const key = process.env[provider.keyName];
+    if (!key) continue;
+    pi.registerProvider(provider.id, {
+      name: provider.name, baseUrl, apiKey: `$${provider.keyName}`,
+      // Print/RPC sessions need models before the interactive refresh runs.
+      models: await discover(provider.name, key),
+      refreshModels: options => discover(provider.name, key, options),
+    });
+  }
 }
