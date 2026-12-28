@@ -11,7 +11,10 @@ let
 in
 {
   options.services.helmfile-cd.mode = lib.mkOption {
-    type = lib.types.enum [ "diff" "apply" ];
+    type = lib.types.enum [
+      "diff"
+      "apply"
+    ];
     default = "diff";
     description = "Helmfile action for the protected main branch.";
   };
@@ -21,14 +24,17 @@ in
       wantedBy = [ "timers.target" ];
       timerConfig = {
         OnBootSec = "5min";
-        OnUnitInactiveSec = "5min";
-        AccuracySec = "15s";
+        OnUnitInactiveSec = "1min";
+        AccuracySec = "5s";
       };
     };
 
     systemd.services.helmfile-cd = {
       description = "Helmfile ${mode} for dotfiles/k8s (prod)";
-      after = [ "network-online.target" "k8s-setup.service" ];
+      after = [
+        "network-online.target"
+        "k8s-setup.service"
+      ];
       wants = [ "network-online.target" ];
       path = with pkgs; [
         bash
