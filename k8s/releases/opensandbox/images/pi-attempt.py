@@ -2,15 +2,23 @@
 """Run ephemeral pi jobs on the bootstrap side of the exec / Pod log boundary."""
 
 import datetime as dt
+import io
 import json
 import os
+from pathlib import Path
+import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 
-MAX_LINE = 1024 * 1024
+MAX_LINE = 16 * 1024
+EXTENSION = Path(__file__).resolve().with_name('pi-attempt-events.mjs')
+EVENT_FD = 'PI_ATTEMPT_EVENT_FD'
+# Even after JSON escaping, a chunk plus metadata fits in a 16 KiB CRI line.
+TEXT_CHARS = 1024
 SOCKET = '.pi-attempt.sock'
 TOOLS = ('bash', 'read', 'write', 'edit', 'grep', 'find', 'ls', 'subagent')
 
@@ -27,6 +35,15 @@ def emit(ids, event, **fields):
               'agent_type': 'pi', 'event_type': event, **fields}
     print('pi-event-v1', json.dumps(record), flush=True)
 
+
+def emit_text(ids, kind, chunks):
+    chunks = iter(chunks)
+    current = next(chunks, '')
+    index = 0
+    for index, following in enumerate(chunks, start=1):
+        emit(ids, kind, text=current, chunk_index=index - 1, chunk_end=False)
+        current = following
+    emit(ids, kind, text=current, chunk_index=index, chunk_end=True)
 
 
 def count(value):
@@ -47,6 +64,12 @@ def observe(ids, event):
             if count(event.get('durationMs')):
                 fields['duration_ms'] = event['durationMs']
         emit(ids, kind, **fields)
+    elif kind == 'answer_text':
+        text, index, end = event.get('text'), event.get('chunk_index'), event.get('chunk_end')
+        if isinstance(text, str) and len(text) <= TEXT_CHARS and count(index) and type(end) is bool:
+            # Strict UTF-8 JSON consumers cannot read lone UTF-16 surrogates.
+            text = text.encode('utf-16', 'surrogatepass').decode('utf-16', 'replace')
+            emit(ids, kind, text=text, chunk_index=index, chunk_end=end)
     elif kind == 'message_end':
         msg = event.get('message')
         if not isinstance(msg, dict) or msg.get('role') != 'assistant':
@@ -84,24 +107,58 @@ def records(stream):
 
 def run_pi(ids, model, prompt):
     session = ids['session_id']
-    args = ['pi', '-p', '--mode', 'json', '--no-session', '--session-id', session, '--model', model]
+    # Node opens the dedicated pipe close-on-exec; ordinary CLI output is discarded.
+    args = ['pi', '-p', '--mode', 'json', '--no-session', '--session-id', session,
+            '--model', model, '--extension', str(EXTENSION)]
     assistant_ok = False
-    with subprocess.Popen(args, stdin=prompt, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
-        for event in records(proc.stdout):
-            success = observe(ids, event)
-            if success is not None:
-                assistant_ok = success
-        code = proc.wait()
+    read_fd, write_fd = os.pipe()
+    with os.fdopen(read_fd, 'rb') as events:
+        try:
+            proc = subprocess.Popen(args, stdin=prompt, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    pass_fds=(write_fd,), env={**os.environ, EVENT_FD: str(write_fd)})
+        finally:
+            os.close(write_fd)  # EOF must reflect the Pi child, not this process.
+        with proc:
+            for event in records(events):
+                success = observe(ids, event)
+                if success is not None:
+                    assistant_ok = success
+            code = proc.wait()
     # JSON mode may exit zero even when the model failed.
     return (code if code >= 0 else 128 - code), code == 0 and assistant_ok
+
+
+def drain_prompt(conn):
+    # An early spool error can leave bytes queued. Drain through EOF with a
+    # total deadline so closing the socket does not normally reset its peer.
+    deadline = time.monotonic() + 5
+    try:
+        while (left := deadline - time.monotonic()) > 0:
+            conn.settimeout(left)
+            if not conn.recv(65536):
+                break
+    except OSError:
+        pass
 
 
 def attempt(ids, model, prompt):
     start = time.monotonic()
     emit(ids, 'attempt_start')
     try:
-        code, success = run_pi(ids, model, prompt)
+        # Spool the exact stdin bytes in an anonymous file. Log just its UTF-8
+        # text (without newline translation), then give pi the original bytes.
+        with tempfile.TemporaryFile() as spool, prompt.makefile('rb') as source:
+            shutil.copyfileobj(source, spool)
+            spool.seek(0)
+            reader = io.TextIOWrapper(spool, encoding='utf-8', errors='replace', newline='')
+            try:
+                emit_text(ids, 'prompt_text', iter(lambda: reader.read(TEXT_CHARS), ''))
+            finally:
+                reader.detach()
+            spool.seek(0)
+            code, success = run_pi(ids, model, spool)
     except OSError:
+        drain_prompt(prompt)
         code, success = 127, False
     emit(ids, 'attempt_end', duration_ms=int(1000 * (time.monotonic() - start)),
          success=success, exit_code=code)
@@ -120,11 +177,6 @@ def serve(sock, model):
             ids = dict(task_id=task, session_id=session, sandbox_id=sandbox, attempt_id=str(uuid.uuid4()))
             code = attempt(ids, model, conn)
             try:
-                # If pi exited early, closing with unread input can reset
-                # the connection and mask its real status on the exec side.
-                conn.settimeout(5)
-                while conn.recv(65536):
-                    pass
                 conn.sendall(bytes([code]))
             except OSError:
                 pass  # The exec client can disconnect before pi finishes.

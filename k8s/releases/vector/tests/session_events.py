@@ -28,8 +28,17 @@ def frame(record):
     return 'pi-event-v1 ' + json.dumps(record)
 
 
+text = '  プロンプト\n\r\t😀 '
+prompt = dict(event, event_type='prompt_text', text=text, chunk_index=0, chunk_end=True)
+answer = dict(event, event_type='answer_text', text='😀'*1024, chunk_index=3, chunk_end=False)
 rows = [
-    {'kubernetes': meta, 'message': frame(event), 'extra': 'SECRET'},
+    {'kubernetes': meta, 'message': frame(dict(event, text='SECRET')), 'extra': 'SECRET'},
+    {'kubernetes': meta, 'message': frame(prompt)},
+    {'file': path, 'message': frame(answer)},
+    *[{'file': path, 'message': frame(dict(prompt, **change))} for change in (
+        {'text': 42}, {'text': 'x' * 4097}, {'chunk_index': -1}, {'chunk_index': 0.5},
+        {'chunk_index': '0'}, {'chunk_end': 'true'},
+    )],
     {'kubernetes': meta, 'message': 'SECRET malformed'},
     {'kubernetes': meta, 'message': frame(dict(event, event_type='SECRET'))},
     {'kubernetes': meta, 'message': frame(dict(event, session_id='SECRET'))},
@@ -46,10 +55,15 @@ with tempfile.TemporaryDirectory() as tmp:
     config['data_dir'] = tmp
     file = Path(tmp) / 'vector.json'
     file.write_text(json.dumps(config))
-    result = subprocess.run(['vector', '--config', str(file)], timeout=15, check=True,
+    result = subprocess.run(['vector', '--config', str(file)], timeout=15,
                             input=''.join(json.dumps(r) + '\n' for r in rows), text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr
     assert 'SECRET' not in result.stdout + result.stderr
-    clean, fallback, deleted, normal, unrelated, other = map(json.loads, result.stdout.splitlines())
+    clean, prompt_out, answer_out, fallback, deleted, normal, unrelated, other = map(
+        json.loads, result.stdout.splitlines())
+    for raw, out in [(prompt, prompt_out), (answer, answer_out)]:
+        assert all(out[k] == raw[k] for k in (*ids, 'event_type', 'text', 'chunk_index', 'chunk_end'))
+        assert not {'message', 'tool_name', 'success', 'duration_ms', 'args'} & out.keys()
     assert ids.items() <= clean.items() and clean['success'] and clean['duration_ms'] == 10
     assert clean['tool_name'] == 'read' and 'message' not in clean
     assert ids.items() <= fallback.items()
