@@ -19,6 +19,11 @@ def fresh():
 
 
 class AttemptTest(unittest.TestCase):
+    def test_image_pins_pi_version(self):
+        package = '@earendil-works/pi-coding-agent'
+        installed = [word for word in Path('images/Dockerfile').read_text().split() if word.startswith(package)]
+        self.assertEqual(installed, [package + '@1.12.0'])
+
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.env = dict(PATH=f"{self.root}:{os.environ['PATH']}", HOME=str(self.root),
@@ -152,7 +157,47 @@ echo '{"type":"answer_text","text":"出力上限までの回答","chunk_index":0
         self.submit(0)
         events = self.events(server)
         self.assertEqual(self.transcript(events, 'answer_text'), '出力上限までの回答')
+        message = next(e for e in events if e['event_type'] == 'message_end')
+        self.assertIs(message['usage_known'], False)
+        self.assertFalse(any(k.endswith('_tokens') for k in message))
         self.assertFalse(events[-1]['success'])
+        self.assertIs(events[-1].get('answer_captured'), True)
+        self.assertEqual(events[-1].get('answer_chunk_count'), 1)
+
+    def test_answer_capture_requires_complete_chunk_sequence(self):
+        cases = {
+            'complete': ([(0, False), (1, True)], True, 2),
+            'missing': ([], False, 0),
+            'no_terminal': ([(0, False)], False, 1),
+            'gap': ([(0, False), (2, True)], False, 2),
+            'duplicate_index': ([(0, False), (0, False), (1, True)], False, 3),
+            'out_of_order': ([(1, False), (0, False), (2, True)], False, 3),
+            'duplicate_terminal': ([(0, True), (1, True)], False, 2),
+            'after_terminal': ([(0, True), (1, False)], False, 2),
+            'malformed': ([(0, False), (1, 'SECRET'), (1, True)], False, 2),
+        }
+        message = json.dumps(dict(type='message_end', message=dict(role='assistant', stopReason='stop')))
+        script = [f"echo '{message}'", 'case "$(cat)" in']
+        for name, (chunks, _, _) in cases.items():
+            script += [f"{name}) cat <<'EOF'"]
+            script += [json.dumps(dict(type='answer_text', text='answer', chunk_index=index,
+                                       chunk_end=end)) for index, end in chunks]
+            script += ['EOF', ';;']
+        self.fake('\n'.join(script + ['esac', '']))
+        server = self.launch()
+        for name in cases:
+            self.submit(0, name)
+        events = self.events(server)
+        summaries = [e for e in events if e['event_type'] == 'attempt_end']
+        self.assertEqual(len(summaries), len(cases))
+        for (name, (_, captured, size)), summary in zip(cases.items(), summaries):
+            with self.subTest(name=name):
+                chunks = [e for e in events if e['event_type'] == 'answer_text'
+                          and e['attempt_id'] == summary['attempt_id']]
+                self.assertEqual(len(chunks), size)
+                self.assertEqual(summary.get('answer_chunk_count'), len(chunks))
+                self.assertIs(summary.get('answer_captured'), captured)
+                self.assertIs(summary['success'], True)
 
     def test_prompt_spool_error_returns_exit_code(self):
         start = ('import runpy, sys; from unittest.mock import patch; '
@@ -161,7 +206,10 @@ echo '{"type":"answer_text","text":"出力上限までの回答","chunk_index":0
                  'runpy.run_path(script, run_name="__main__")')
         server = self.launch([sys.executable, '-c', start, CLI[1]])
         self.submit(127, 'x' * 1200000)
-        self.assertEqual(self.events(server)[-1]['exit_code'], 127)
+        summary = self.events(server)[-1]
+        self.assertEqual(summary['exit_code'], 127)
+        self.assertIs(summary['answer_captured'], False)
+        self.assertEqual(summary['answer_chunk_count'], 0)
 
     def test_exit_before_reading_large_prompt(self):
         self.fake('exit 37')
@@ -249,6 +297,10 @@ echo '{"type":"turn_start"}'
                     self.wfile.write(f'data: {json.dumps(chunk)}\n\n'.encode())
                 chunk['choices'] = [{'index': 0, 'delta': {}, 'finish_reason': stop}]
                 self.wfile.write(f'data: {json.dumps(chunk)}\n\n'.encode())
+                if len(history) == 4:
+                    chunk['choices'] = []
+                    chunk['usage'] = {'prompt_tokens': 123, 'completion_tokens': 45, 'total_tokens': 168}
+                    self.wfile.write(f'data: {json.dumps(chunk)}\n\n'.encode())
                 self.wfile.write(b'data: [DONE]\n\n')
 
         server = self.enterContext(HTTPServer(('127.0.0.1', 0), Fixture))
@@ -279,4 +331,14 @@ echo '{"type":"turn_start"}'
         self.assertNotIn('SECRET_tool_result', json.dumps(events))
         self.assertTrue(first[-1]['success'])
         self.assertFalse(second[-1]['success'])
+        for attempt in (first, second):
+            self.assertIs(attempt[-1]['answer_captured'], True)
+            self.assertEqual(attempt[-1]['answer_chunk_count'],
+                             sum(e['event_type'] == 'answer_text' for e in attempt))
+        usage = [{k: v for k, v in e.items() if k.endswith('_tokens') or k == 'usage_known'}
+                 for e in events if e['event_type'] == 'message_end']
+        self.assertEqual(usage, [{'usage_known': False}] * 3 + [
+            {'usage_known': True, 'input_tokens': 123, 'output_tokens': 45,
+             'cache_read_tokens': 0, 'cache_write_tokens': 0},
+        ])
         self.assertFalse(list(agent.rglob('*.jsonl')))

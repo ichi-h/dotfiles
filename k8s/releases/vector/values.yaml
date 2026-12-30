@@ -68,9 +68,21 @@ customConfig:
             if is_boolean(e.success) { .success = e.success }
             code = int(e.exit_code) ?? -1
             if code >= 0 && code <= 255 { .exit_code = code }
-            for_each(["duration_ms", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens"]) -> |_i, key| {
-              n = int(get!(e, [key])) ?? -1
-              if n >= 0 && n <= 9007199254740991 { . = set!(., [key], n) }
+            elapsed_ms = int(e.duration_ms) ?? -1
+            if elapsed_ms >= 0 && elapsed_ms <= 9007199254740991 { .duration_ms = elapsed_ms }
+            if e.event_type == "attempt_end" {
+              if is_boolean(e.answer_captured) { .answer_captured = e.answer_captured }
+              chunks = int(e.answer_chunk_count) ?? -1
+              if chunks >= 0 && chunks <= 9007199254740991 { .answer_chunk_count = chunks }
+            }
+            if e.event_type == "message_end" && is_boolean(e.usage_known) {
+              .usage_known = e.usage_known
+              if e.usage_known == true {
+                for_each(["input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens"]) -> |_i, key| {
+                  n = int(get!(e, [key])) ?? -1
+                  if n >= 0 && n <= 9007199254740991 { . = set!(., [key], n) }
+                }
+              }
             }
           }
         }

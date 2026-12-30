@@ -69,7 +69,7 @@ COPY --chmod=755 pi-attempt.py /usr/local/bin/pi-attempt
 COPY pi-attempt-events.mjs /usr/local/bin/pi-attempt-events.mjs
 
 USER root
-RUN npm install --global --no-audit --no-fund --cache /tmp/npm-cache @earendil-works/pi-coding-agent \
+RUN npm install --global --no-audit --no-fund --cache /tmp/npm-cache @earendil-works/pi-coding-agent@1.12.0 \
     && rm -rf /tmp/npm-cache
 
 COPY --chown=1000:1000 pi/ /home/sandbox/.pi/agent/

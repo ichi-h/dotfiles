@@ -50,7 +50,27 @@ def count(value):
     return type(value) is int and 0 <= value <= 2**53 - 1
 
 
-def observe(ids, event):
+class AnswerCapture:
+    def __init__(self):
+        self.chunk_count = 0
+        self.valid = True
+        self.ended = False
+
+    def observe(self, ids, event):
+        text, index, end = event.get('text'), event.get('chunk_index'), event.get('chunk_end')
+        if not (isinstance(text, str) and len(text) <= TEXT_CHARS and count(index) and type(end) is bool):
+            self.valid = False
+            return
+        if self.ended or index != self.chunk_count:
+            self.valid = False
+        # Strict UTF-8 JSON consumers cannot read lone UTF-16 surrogates.
+        text = text.encode('utf-16', 'surrogatepass').decode('utf-16', 'replace')
+        emit(ids, 'answer_text', text=text, chunk_index=index, chunk_end=end)
+        self.chunk_count += 1
+        self.ended |= end
+
+
+def observe(ids, event, answer):
     kind = event.get('type')
     if kind in ('agent_start', 'agent_end', 'turn_start', 'turn_end'):
         emit(ids, kind)
@@ -65,11 +85,7 @@ def observe(ids, event):
                 fields['duration_ms'] = event['durationMs']
         emit(ids, kind, **fields)
     elif kind == 'answer_text':
-        text, index, end = event.get('text'), event.get('chunk_index'), event.get('chunk_end')
-        if isinstance(text, str) and len(text) <= TEXT_CHARS and count(index) and type(end) is bool:
-            # Strict UTF-8 JSON consumers cannot read lone UTF-16 surrogates.
-            text = text.encode('utf-16', 'surrogatepass').decode('utf-16', 'replace')
-            emit(ids, kind, text=text, chunk_index=index, chunk_end=end)
+        answer.observe(ids, event)
     elif kind == 'message_end':
         msg = event.get('message')
         if not isinstance(msg, dict) or msg.get('role') != 'assistant':
@@ -81,8 +97,10 @@ def observe(ids, event):
                               ('cacheRead', 'cache_read_tokens'), ('cacheWrite', 'cache_write_tokens')]:
                 if count(usage.get(key)):
                     fields[name] = usage[key]
+        # Pi normalizes missing provider usage to all zeros.
+        usage_known = any(fields.values())
         success = msg.get('stopReason') in ('stop', 'toolUse')
-        emit(ids, kind, success=success, **fields)
+        emit(ids, kind, success=success, usage_known=usage_known, **(fields if usage_known else {}))
         return msg.get('stopReason') == 'stop'  # toolUse needs another turn.
 
 
@@ -105,7 +123,7 @@ def records(stream):
             yield event
 
 
-def run_pi(ids, model, prompt):
+def run_pi(ids, model, prompt, answer):
     session = ids['session_id']
     # Node opens the dedicated pipe close-on-exec; ordinary CLI output is discarded.
     args = ['pi', '-p', '--mode', 'json', '--no-session', '--session-id', session,
@@ -120,7 +138,7 @@ def run_pi(ids, model, prompt):
             os.close(write_fd)  # EOF must reflect the Pi child, not this process.
         with proc:
             for event in records(events):
-                success = observe(ids, event)
+                success = observe(ids, event, answer)
                 if success is not None:
                     assistant_ok = success
             code = proc.wait()
@@ -143,6 +161,7 @@ def drain_prompt(conn):
 
 def attempt(ids, model, prompt):
     start = time.monotonic()
+    answer = AnswerCapture()
     emit(ids, 'attempt_start')
     try:
         # Spool the exact stdin bytes in an anonymous file. Log just its UTF-8
@@ -156,12 +175,13 @@ def attempt(ids, model, prompt):
             finally:
                 reader.detach()
             spool.seek(0)
-            code, success = run_pi(ids, model, spool)
+            code, success = run_pi(ids, model, spool, answer)
     except OSError:
         drain_prompt(prompt)
         code, success = 127, False
     emit(ids, 'attempt_end', duration_ms=int(1000 * (time.monotonic() - start)),
-         success=success, exit_code=code)
+         success=success, exit_code=code, answer_captured=answer.valid and answer.ended,
+         answer_chunk_count=answer.chunk_count)
     return code
 
 
