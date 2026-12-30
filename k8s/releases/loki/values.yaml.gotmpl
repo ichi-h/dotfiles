@@ -27,6 +27,8 @@ loki:
         index:
           prefix: loki_index_
           period: 24h
+  limits_config:
+    retention_period: 24h
   compactor:
     working_directory: /data/retention
     compaction_interval: 10m
@@ -46,6 +48,3 @@ singleBinary:
 gateway:
   nodeSelector:
     role: application
-table_manager:
-  retention_deletes_enabled: true
-  retention_period: 24h
