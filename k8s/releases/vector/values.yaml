@@ -26,10 +26,79 @@ customConfig:
       include_paths_glob_patterns:
         - /var/log/containers/*.log
         - /var/log/pods/*/*/*.log
+  transforms:
+    session_events:
+      type: remap
+      inputs: ["kubernetes_logs"]
+      drop_on_abort: true
+      drop_on_error: true
+      source: |
+        # The entrypoint frames every sanitized event. The marker survives
+        # loss of Pod metadata without claiming unrelated Sandbox logs.
+        path = string(.file) ?? ""
+        msg = string(.message) ?? ""
+        sandbox = .kubernetes.pod_namespace == "opensandbox" || starts_with(path, "/var/log/pods/opensandbox_") ||
+          match(path, r'^/var/log/containers/[^_]+_opensandbox_')
+        framed = starts_with(msg, "pi-event-v1 ")
+        if sandbox && (framed || .kubernetes.pod_labels."pi-events" == "enabled") {
+          if !framed { abort }
+          e, err = parse_json(replace(msg, r'^pi-event-v1 ', ""))
+          if err != null || !is_object(e) { abort }
+          if e.agent_type != "pi" || !includes(["attempt_start", "attempt_end", "agent_start", "agent_end",
+            "turn_start", "turn_end", "message_end", "tool_execution_start", "tool_execution_end",
+            "prompt_text", "answer_text"], e.event_type) { abort }
+          uuid = r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+          if !match(string!(e.task_id), uuid) || !match(string!(e.session_id), uuid) ||
+             !match(string!(e.attempt_id), uuid) || !match(string!(e.sandbox_id), uuid) { abort }
+          . = {"timestamp": .timestamp, "event_time": parse_timestamp!(e.timestamp, format: "%+"),
+               "agent_type": "pi", "event_type": e.event_type, "task_id": e.task_id,
+               "session_id": e.session_id, "attempt_id": e.attempt_id, "sandbox_id": e.sandbox_id}
+          if includes(["prompt_text", "answer_text"], e.event_type) {
+            text = string!(e.text)
+            index = int!(e.chunk_index)
+            # 1024 Unicode code points can occupy up to 4096 UTF-8 bytes.
+            if length(text) > 4096 || index < 0 || index > 9007199254740991 || !is_boolean(e.chunk_end) { abort }
+            .text = text
+            .chunk_index = index
+            .chunk_end = e.chunk_end
+          } else {
+            if includes(["bash", "read", "write", "edit", "grep", "find", "ls", "subagent"], e.tool_name) {
+              .tool_name = e.tool_name
+            }
+            if is_boolean(e.success) { .success = e.success }
+            code = int(e.exit_code) ?? -1
+            if code >= 0 && code <= 255 { .exit_code = code }
+            elapsed_ms = int(e.duration_ms) ?? -1
+            if elapsed_ms >= 0 && elapsed_ms <= 9007199254740991 { .duration_ms = elapsed_ms }
+            if e.event_type == "attempt_end" {
+              if is_boolean(e.answer_captured) { .answer_captured = e.answer_captured }
+              chunks = int(e.answer_chunk_count) ?? -1
+              if chunks >= 0 && chunks <= 9007199254740991 { .answer_chunk_count = chunks }
+            }
+            if e.event_type == "message_end" && is_boolean(e.usage_known) {
+              .usage_known = false
+              if e.usage_known == true {
+                counts = {}
+                has_positive = false
+                for_each(["input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens"]) -> |_i, key| {
+                  n = int(get!(e, [key])) ?? -1
+                  if n >= 0 && n <= 9007199254740991 {
+                    counts = set!(counts, [key], n)
+                    if n > 0 { has_positive = true }
+                  }
+                }
+                if has_positive {
+                  . = merge(., counts)
+                  .usage_known = true
+                }
+              }
+            }
+          }
+        }
   sinks:
     loki_logs:
       type: loki
-      inputs: ["kubernetes_logs"]
+      inputs: ["session_events"]
       encoding:
         codec: json
       endpoint: http://loki-gateway.default.svc.cluster.local
