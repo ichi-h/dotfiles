@@ -14,6 +14,7 @@ releases:
       - apiKey: {{ required "opensandbox.apiKey is required" .Values.opensandbox.apiKey | quote }}
         sandboxPiGptApiKey: {{ required "newApi.sandbox-pi-gpt-api-key is required" (.Values | get "newApi.sandbox-pi-gpt-api-key" "") | quote }}
         sandboxPiOpenrouterApiKey: {{ required "newApi.sandbox-pi-openrouter-api-key is required" (.Values | get "newApi.sandbox-pi-openrouter-api-key" "") | quote }}
+        sandboxPiOpencodeGoApiKey: {{ required "newApi.sandbox-pi-opencode-go-api-key is required" (.Values | get "newApi.sandbox-pi-opencode-go-api-key" "") | quote }}
         ecrReader:
           {{- .Values.opensandbox.ecrReader | toYaml | nindent 10 }}
 {{ with env "AWS_REGION" }}

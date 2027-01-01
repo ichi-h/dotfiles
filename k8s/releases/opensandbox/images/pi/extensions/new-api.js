@@ -4,6 +4,7 @@ const baseUrl = 'http://new-api-console.new-api.svc/v1';
 const providers = [
   { id: 'new-api-gpt', name: 'New API (GPT)', keyName: 'NEW_API_GPT_KEY' },
   { id: 'new-api-openrouter', name: 'New API (OpenRouter)', keyName: 'NEW_API_OPENROUTER_KEY' },
+  { id: 'new-api-opencode-go', name: 'New API (OpenCode Go)', keyName: 'NEW_API_OPENCODE_GO_KEY' },
 ];
 
 async function discover(name, key, { signal } = {}) {
@@ -35,14 +36,26 @@ async function discover(name, key, { signal } = {}) {
 }
 
 export default async function register(pi) {
+  const failures = [];
+  let registered = false;
   for (const provider of providers) {
     const key = process.env[provider.keyName];
     if (!key) continue;
-    pi.registerProvider(provider.id, {
-      name: provider.name, baseUrl, apiKey: `$${provider.keyName}`,
+    let models;
+    try {
       // Print/RPC sessions need models before the interactive refresh runs.
-      models: await discover(provider.name, key),
+      models = await discover(provider.name, key);
+    } catch (error) {
+      failures.push({ name: provider.name, error });
+      continue;
+    }
+    pi.registerProvider(provider.id, {
+      name: provider.name, baseUrl, apiKey: `$${provider.keyName}`, models,
       refreshModels: options => discover(provider.name, key, options),
     });
+    registered = true;
   }
+  // A rejected extension would discard successful registrations in Pi.
+  if (!registered && failures.length) throw failures[0].error;
+  for (const { name } of failures) console.warn(`${name}: model discovery failed`);
 }
